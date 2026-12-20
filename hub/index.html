@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>鲸鲸的小书桌</title>
-  <link rel="stylesheet" href="./style.css?v=20261220c">
+  <link rel="stylesheet" href="./style.css?v=20261220d">
   <link rel="icon" href="/web_assets/posters/idle_breathe.png">
 </head>
 <body>
@@ -70,10 +70,14 @@
           <p class="small muted" style="margin-top:12px" id="ovDiaryHint">她的声音会在电脑上轻轻响起；完整对话也可以在桌宠输入框里继续。</p>
         </div>
       </div>
-      <div class="panel" id="ovProactiveCard" style="margin-bottom:16px;padding:15px 18px">
-        <div class="switch-row" style="padding:0;border-bottom:0">
-          <div><b>主动交互</b><span id="ovProactiveHint">已开启 · 她会主动说话、冒泡提醒；睡前关掉可避免打搅。关闭后你直接找她，她仍会正常回应。</span></div>
-          <button class="switch on" id="ovProactiveSwitch" role="switch" aria-checked="true" aria-label="开关主动交互"></button>
+      <div class="panel" id="ovProactiveCard" style="margin-bottom:16px;padding:7px 18px">
+        <div class="switch-row" style="padding:10px 0;border-bottom:1px solid var(--line-soft)">
+          <div><b>主动交互 <span id="ovProactiveState" style="display:inline-block;margin:0 0 0 6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:1px;background:#f1ece2;color:#6c6354">读取中…</span></b><span id="ovProactiveHint">正在读取她现在的安静状态…</span></div>
+          <button class="switch" id="ovProactiveSwitch" role="switch" aria-checked="false" aria-label="开关主动交互"></button>
+        </div>
+        <div class="switch-row" style="padding:10px 0;border-bottom:0">
+          <div><b>夜间自动安静 <span id="ovQuietHoursWindow" style="display:inline-block;margin:0 0 0 6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:1px;background:var(--sea-soft);color:var(--sea-deep)">23:00–07:30</span></b><span id="ovQuietHoursHint">开启后，到点自动不主动说话/冒泡；你直接找她仍会回应。</span></div>
+          <button class="switch on" id="ovQuietHoursSwitch" role="switch" aria-checked="true" aria-label="开关夜间自动安静"></button>
         </div>
       </div>
       <div class="status-strip">
@@ -553,6 +557,6 @@
   </main>
 </div>
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
-  <script src="./app.js?v=20261220c" defer></script>
+  <script src="./app.js?v=20261220d" defer></script>
 </body>
 </html>

@@ -57,23 +57,61 @@
   /* --------------------------------------------------------------- overview */
   const ANIM_SET = new Set(['idle_breathe','happy','excited','love','proud','giggle','wave_hello','stretch','dance_spin','jump_high','yawn','sleep_breathe','sleepy','sing_song','celebrate','wink','surprised','sad','angry','thinking','working_type','working_tool','working_browser','writing','error_curl','nod_yes','bow_thanks']);
   let latestOverview = null;
-  let proactiveOn = true;
-  function renderProactiveSwitch(enabled) {
-    proactiveOn = !!enabled;
+  let proactiveOn = false, quietHoursOn = true, quietNow = false, quietWindow = '23:00–07:30';
+  function renderProactiveSwitch(st) {
+    if (st && typeof st === 'object') {
+      proactiveOn = !!st.enabled;
+      const qh = st.quietHours || {};
+      quietHoursOn = qh.enabled !== false;
+      quietWindow = `${qh.start || '23:00'}–${qh.end || '07:30'}`;
+      quietNow = !!st.quietNow;
+    } else if (typeof st === 'boolean') {
+      proactiveOn = st;
+    }
     const sw = $('#ovProactiveSwitch');
     if (sw) { sw.classList.toggle('on', proactiveOn); sw.setAttribute('aria-checked', proactiveOn ? 'true' : 'false'); }
+    const qsw = $('#ovQuietHoursSwitch');
+    if (qsw) { qsw.classList.toggle('on', quietHoursOn); qsw.setAttribute('aria-checked', quietHoursOn ? 'true' : 'false'); }
+    const chip = $('#ovProactiveState');
+    if (chip) {
+      const tid = !proactiveOn ? ['已关闭', '#f1ece2', '#6c6354'] : quietNow ? ['夜间安静中', '#fff0de', '#9a5718'] : ['已开启', '#e4f6ee', '#176e59'];
+      chip.textContent = tid[0]; chip.style.background = tid[1]; chip.style.color = tid[2];
+    }
     const hint = $('#ovProactiveHint');
-    if (hint) hint.textContent = proactiveOn
-      ? '已开启 · 她会主动说话、冒泡提醒；睡前关掉可避免打搅。关闭后你直接找她，她仍会正常回应。'
-      : '已关闭 · 她不会主动说话或冒泡（值班员、模式/计时器、感官搭话都会安静）；你找她时仍会正常回应。';
+    if (hint) hint.textContent = !proactiveOn
+      ? '已关闭 · 她不会主动说话或冒泡（值班员、模式/计时器、感官搭话都会安静）；你找她时仍会正常回应。'
+      : quietNow
+        ? `已开启 · 现在是夜间自动安静时段（${quietWindow}），她不会主动说话/冒泡；你直接找她仍会正常回应。`
+        : '已开启 · 她会主动说话、冒泡提醒；你找她时也会正常回应。';
+    const qwin = $('#ovQuietHoursWindow'); if (qwin) qwin.textContent = quietWindow;
+    const qhint = $('#ovQuietHoursHint');
+    if (qhint) qhint.textContent = quietHoursOn
+      ? `已开启 · 每天 ${quietWindow} 自动不主动说话/冒泡；你直接找她仍会正常回应。`
+      : '已关闭 · 夜间也会按主动交互总开关执行。';
   }
   $('#ovProactiveSwitch')?.addEventListener('click', async (ev) => {
     const btn = ev.currentTarget; if (!btn || btn.disabled) return;
     const next = !btn.classList.contains('on'); btn.disabled = true;
     try {
       const st = await api('/api/proactive/toggle', { method: 'POST', body: { enabled: next } });
-      renderProactiveSwitch(!!st.enabled);
-      toast(st.enabled ? '主动交互已开启：她会主动说话、冒泡提醒啦～' : '主动交互已关闭：睡觉时不会主动说话/冒泡，你找她仍会回应～');
+      renderProactiveSwitch(st);
+      toast(!st.enabled ? '主动交互已关闭：睡觉时不会主动说话/冒泡，你找她仍会回应～'
+        : st.quietNow ? '主动交互已开启；现在是夜间自动安静时段，她会保持安静到点自动恢复～'
+        : '主动交互已开启：她会主动说话、冒泡提醒啦～');
+      loadOverview(true).catch(() => {});
+    } catch (e) { toast(e.message || '切换没成功，请稍后再试～', true); }
+    finally { btn.disabled = false; }
+  });
+  $('#ovQuietHoursSwitch')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget; if (!btn || btn.disabled) return;
+    const next = !btn.classList.contains('on'); btn.disabled = true;
+    try {
+      const st = await api('/api/proactive/quiet_hours', { method: 'POST', body: { enabled: next } });
+      renderProactiveSwitch(st);
+      const qh = st.quietHours || {};
+      toast(qh.enabled !== false
+        ? `夜间自动安静已开启：每天 ${quietWindow} 她会自动安静，不主动打搅～`
+        : '夜间自动安静已关闭：晚上按主动交互总开关执行～');
       loadOverview(true).catch(() => {});
     } catch (e) { toast(e.message || '切换没成功，请稍后再试～', true); }
     finally { btn.disabled = false; }
@@ -94,7 +132,7 @@
       const ov = await api('/api/pocket/overview'); latestOverview = ov;
       const h = ov.host || {}, m = ov.mode || {}, wm = ov.watchman || {}, sc = ov.screen || {}, rm = ov.room || {}, en = ov.environment || {};
       $('#ovModeChip').textContent = `${m.label || m.current || '日常'}模式${m.quiet ? ' · 安静陪伴' : ''}`;
-      if (ov.proactive && typeof ov.proactive.enabled === 'boolean') renderProactiveSwitch(ov.proactive.enabled);
+      if (ov.proactive && typeof ov.proactive.enabled === 'boolean') renderProactiveSwitch(ov.proactive);
       $('#ovDateChip').textContent = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
       $('#ovMoodChip').textContent = rm.moodLabel ? `小屋心情 · ${rm.moodLabel}` : '心情不错';
       $('#ovStageTime').textContent = `${pad2(new Date().getHours())}:${pad2(new Date().getMinutes())} · ${en.night ? '夜已深' : '鲸鲸在线'}`;

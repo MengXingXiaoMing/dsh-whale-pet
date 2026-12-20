@@ -1,11 +1,12 @@
 /* 口袋鲸鲸 Service Worker：只缓存应用外壳和少量动画素材，绝不缓存 /api/ 或配对码。
- * v7：中转文案改为使用者自建 HTTPS 中转；保留主动交互开关 UI 与 HTML/JS/CSS/manifest“网络优先、离线回退缓存”。
+ * v8：新增「夜间自动安静」时段开关；延续自建 HTTPS 中转文案、主动交互开关与 HTML/JS/CSS/manifest“网络优先、离线回退缓存”。
+ * v7：中转文案改为使用者自建 HTTPS 中转；
  * v6：新增“主动交互”开关 UI；
  * 图片/动画素材走缓存优先；预缓存强制绕过 HTTP 缓存（cache: 'reload'）。
  */
-const CACHE = 'whale-pocket-shell-v7';
+const CACHE = 'whale-pocket-shell-v8';
 const CORE = [
-  './', './index.html', './style.css?v=7', './app.js?v=7', './manifest.webmanifest?v=7',
+  './', './index.html', './style.css?v=8', './app.js?v=8', './manifest.webmanifest?v=8',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon.png',
   './assets/idle_breathe.webp', './assets/wave_hello.webp', './assets/happy.webp', './assets/giggle.webp', './assets/sleep_breathe.webp',
   './assets/stretch.webp', './assets/dance_spin.webp', './assets/jump_high.webp', './assets/yawn.webp', './assets/proud.webp', './assets/sleepy.webp', './assets/celebrate.webp'

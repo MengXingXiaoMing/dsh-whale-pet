@@ -153,20 +153,39 @@
 
   /* ================================================================== settings */
   function hideRemoveConfirm() { const box = $('#setRemoveConfirm'); if (box) box.hidden = true; const btn = $('#setRemoveBtn'); if (btn) btn.hidden = !getCode(); }
-  let proactiveEnabled = true, proactiveSwitching = false;
+  let proactiveEnabled = false, proactiveSwitching = false, quietHoursEnabled = true, quietNow = false, quietWindow = '23:00–07:30';
+  function applyProactiveState(st) {
+    if (!st || typeof st !== 'object') return;
+    if (typeof st.enabled === 'boolean') proactiveEnabled = !!st.enabled;
+    const qh = st.quietHours;
+    if (qh && typeof qh === 'object') {
+      quietHoursEnabled = qh.enabled !== false;
+      quietWindow = `${qh.start || '23:00'}–${qh.end || '07:30'}`;
+    }
+    if (typeof st.quietNow === 'boolean') quietNow = !!st.quietNow;
+  }
   function renderProactiveUi() {
     const sw = $('#setProactiveSwitch');
     if (sw) { sw.classList.toggle('on', proactiveEnabled); sw.setAttribute('aria-checked', proactiveEnabled ? 'true' : 'false'); sw.disabled = proactiveSwitching; }
+    const qsw = $('#setQuietHoursSwitch');
+    if (qsw) { qsw.classList.toggle('on', quietHoursEnabled); qsw.setAttribute('aria-checked', quietHoursEnabled ? 'true' : 'false'); qsw.disabled = proactiveSwitching; }
     const hint = $('#setProactiveHint');
-    if (hint) hint.textContent = proactiveEnabled
-      ? '已开启 · 她会主动说话、冒泡提醒；睡前关掉可避免打搅。'
-      : '已关闭 · 她不会主动说话或冒泡；你直接找她时仍会正常回应。';
+    if (hint) hint.textContent = !proactiveEnabled
+      ? '已关闭 · 她不会主动说话或冒泡；你直接找她时仍会正常回应。'
+      : quietNow
+        ? `已开启 · 现在是夜间自动安静时段（${quietWindow}），她不会主动说话/冒泡；你直接找她仍会回应。`
+        : '已开启 · 她会主动说话、冒泡提醒；睡前关掉可避免打搅。';
+    const qwin = $('#setQuietWindow'); if (qwin) qwin.textContent = quietWindow;
+    const qhint = $('#setQuietHoursHint');
+    if (qhint) qhint.textContent = quietHoursEnabled
+      ? `已开启 · 每天 ${quietWindow} 自动不主动说话/冒泡；你直接找她仍会回应。`
+      : '已关闭 · 夜间也会按主动交互总开关执行。';
   }
   async function loadProactiveState() {
     if (!getCode() || !connectedOnce) return;
     try {
       const st = await call('/api/pocket/proactive', 'GET', {}, { timeout: 15000 });
-      if (st && typeof st.enabled === 'boolean') { proactiveEnabled = !!st.enabled; renderProactiveUi(); }
+      if (st && typeof st.enabled === 'boolean') { applyProactiveState(st); renderProactiveUi(); }
     } catch { /* 网络不稳时保留上次状态，不打断设置面板 */ }
   }
   function renderSettings() {
@@ -214,9 +233,23 @@
     proactiveSwitching = true; renderProactiveUi();
     try {
       const st = await call('/api/pocket/proactive', 'POST', { enabled: next }, { timeout: 18000 });
-      proactiveEnabled = !!(st && typeof st.enabled === 'boolean' ? st.enabled : next);
-      if (overview) overview.proactive = Object.assign({}, overview.proactive || {}, { enabled: proactiveEnabled });
-      toast(proactiveEnabled ? '主动交互已开启：她会主动说话、冒泡提醒啦～' : '主动交互已关闭：睡觉时不会主动说话/冒泡，你找她仍会回应～');
+      applyProactiveState(st && typeof st === 'object' ? st : { enabled: next });
+      if (overview) overview.proactive = Object.assign({}, overview.proactive || {}, st || { enabled: proactiveEnabled });
+      toast(!proactiveEnabled ? '主动交互已关闭：睡觉时不会主动说话/冒泡，你找她仍会回应～'
+        : quietNow ? `主动交互已开启；现在是夜间自动安静时段（${quietWindow}），她会保持安静到点自动恢复～`
+        : '主动交互已开启：她会主动说话、冒泡提醒啦～');
+    } catch (e) { handleErr(e); }
+    finally { proactiveSwitching = false; renderProactiveUi(); }
+  });
+  $('#setQuietHoursSwitch')?.addEventListener('click', async () => {
+    if (proactiveSwitching || !getCode()) return;
+    const next = !quietHoursEnabled;
+    proactiveSwitching = true; renderProactiveUi();
+    try {
+      const st = await call('/api/pocket/proactive', 'POST', { quietHours: { enabled: next } }, { timeout: 18000 });
+      applyProactiveState(st && typeof st === 'object' ? st : { quietHours: { enabled: next } });
+      if (overview) overview.proactive = Object.assign({}, overview.proactive || {}, st || {});
+      toast(quietHoursEnabled ? `夜间自动安静已开启：每天 ${quietWindow} 我会自动安静，不主动打搅～` : '夜间自动安静已关闭：晚上按主动交互总开关执行～');
     } catch (e) { handleErr(e); }
     finally { proactiveSwitching = false; renderProactiveUi(); }
   });
@@ -261,7 +294,7 @@
     }
   }
   function renderOverview(ov) {
-    if (ov && ov.proactive && typeof ov.proactive.enabled === 'boolean') { proactiveEnabled = !!ov.proactive.enabled; renderProactiveUi(); }
+    if (ov && ov.proactive && typeof ov.proactive.enabled === 'boolean') { applyProactiveState(ov.proactive); renderProactiveUi(); }
     const h = ov.host || {}, m = ov.mode || {}, wm = ov.watchman || {}, sc = ov.screen || {}, lg = ov.login || {}, rm = ov.room || {}, en = ov.environment || {}, d = (ov.diary || {}).latest || {};
     const hr = new Date().getHours(); const greet = hr < 6 ? '夜深了，鲸鲸还醒着。' : (hr < 11 ? '早上好，今天也一起加油。' : (hr < 14 ? '中午好，记得好好吃饭。' : (hr < 18 ? '下午好，要不要起来动一动？' : '晚上好，辛苦一天啦。')));
     $('#todayGreeting').textContent = greet; $('#todaySub').textContent = `${d.date || '今天'} · ${m.label || '日常'}模式 · 她在电脑那边${h.sessionActive ? '正忙着陪你' : '安静呆着'}`;

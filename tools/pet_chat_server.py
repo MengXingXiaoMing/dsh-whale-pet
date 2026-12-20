@@ -49,7 +49,7 @@ from pet_core.creator import CreatorService, format_creator_text
 from pet_core.pocket_link import PocketLinkService, format_pocket_status
 from pet_core.minutes import MinutesService, format_minutes_text
 from pet_core.activity_log import ActivityLog, PROACTIVE_REASON_LABELS, category_label, source_label
-from pet_core.proactive import proactive_state, set_proactive_enabled, is_proactive_enabled
+from pet_core.proactive import proactive_state, set_proactive_enabled, is_proactive_enabled, set_quiet_hours
 
 log = logging.getLogger("whale_chat")
 _SERVICE: DialogueService | None = None
@@ -100,25 +100,54 @@ def _log_activity(category: str, action: str, title: str, detail: str = "", **kw
 
 
 def get_proactive_state() -> dict:
-    """主动交互总开关状态（与桌宠进程共用 runtime/proactive_config.json）。"""
+    """主动交互总开关 + 夜间自动安静状态（与桌宠进程共用 runtime/proactive_config.json）。"""
     return proactive_state(PET_BASE)
 
 
+_PROACTIVE_RESPONSE_KEYS = ("enabled", "quietHours", "quietNow", "effectiveEnabled", "muteReason", "updatedAt", "updatedBy", "source")
+
+
+def _proactive_payload(st: dict) -> dict:
+    return {"ok": bool(st.get("ok", True)), **{k: st.get(k) for k in _PROACTIVE_RESPONSE_KEYS}}
+
+
 def set_proactive_global(enabled: bool | None, *, source: str = "hub") -> dict:
-    cur = is_proactive_enabled(PET_BASE)
+    cur = bool(proactive_state(PET_BASE).get("enabled", True))
     target = (not cur) if enabled is None else bool(enabled)
     st = set_proactive_enabled(PET_BASE, target, source=source)
-    log.info("proactive interaction -> %s (source=%s)", target, source)
+    quiet_now = bool(st.get("quietNow", False))
+    log.info("proactive interaction -> %s (effective=%s, source=%s)", target, st.get("effectiveEnabled"), source)
     try:
         _log_activity(
             "settings", "toggle",
             ("开启" if target else "关闭") + "主动交互",
-            "恢复主动说话/冒泡提醒" if target else "不再主动说话/冒泡；你找她时仍会正常回应",
+            ("现在处于夜间自动安静时段，暂不主动打扰；你直接找她仍会正常回应" if quiet_now else "恢复主动说话/冒泡提醒") if target else "不再主动说话/冒泡；你找她时仍会正常回应",
             status="ok", visibility="user", source=source,
         )
     except Exception:
         pass
-    return {"ok": True, **{k: st.get(k) for k in ("enabled", "updatedAt", "updatedBy", "source")}}
+    return _proactive_payload(st)
+
+
+def set_proactive_quiet_hours_global(enabled: bool | None = None, *, start: str | None = None, end: str | None = None, source: str = "hub") -> dict:
+    try:
+        st = set_quiet_hours(PET_BASE, enabled=enabled, start=start, end=end, source=source)
+    except ValueError:
+        return {"ok": False, "error": "invalid_quiet_hours", "message": "夜间安静时段格式不对：需要 HH:MM，且开始和结束时间不能相同。"}
+    qh = st.get("quietHours") or {}
+    q_enabled = bool(qh.get("enabled", True))
+    window = f"{qh.get('start', '23:00')}–{qh.get('end', '07:30')}"
+    log.info("proactive quiet hours -> %s (%s, source=%s)", q_enabled, window, source)
+    try:
+        _log_activity(
+            "settings", "toggle",
+            ("开启" if q_enabled else "关闭") + "夜间自动安静",
+            f"每天 {window} 自动不主动说话/冒泡；你直接找她仍会正常回应" if q_enabled else "夜间按主动交互总开关执行",
+            status="ok", visibility="user", source=source,
+        )
+    except Exception:
+        pass
+    return _proactive_payload(st)
 
 
 def _short_text(value, limit: int = 100) -> str:
@@ -732,9 +761,23 @@ def _feature_get(path: str, query: dict) -> tuple[int, dict] | None:
 
 def _feature_post(path: str, body: dict) -> tuple[int, dict] | None:
     try:
+        if path == "/api/proactive/quiet_hours":
+            st = set_proactive_quiet_hours_global(
+                bool(body.get("enabled")) if "enabled" in body else None,
+                start=body.get("start"), end=body.get("end"), source="hub",
+            )
+            return (200 if st.get("ok", True) else 400), st
         if path in ("/api/proactive/toggle", "/api/pocket/proactive"):
-            enabled = bool(body.get("enabled")) if "enabled" in body else None
             source = "phone" if path.startswith("/api/pocket") else "hub"
+            qraw = body.get("quietHours") if isinstance(body.get("quietHours"), dict) else body.get("quiet_hours") if isinstance(body.get("quiet_hours"), dict) else None
+            if qraw is not None or str(body.get("action") or "") == "quiet_hours":
+                q = qraw if isinstance(qraw, dict) else body
+                st = set_proactive_quiet_hours_global(
+                    bool(q["enabled"]) if "enabled" in q else None,
+                    start=q.get("start"), end=q.get("end"), source=source,
+                )
+                return (200 if st.get("ok", True) else 400), st
+            enabled = bool(body.get("enabled")) if "enabled" in body else None
             return 200, set_proactive_global(enabled, source=source)
         if path == "/api/proactive/say":
             text = str(body.get("text") or "").strip()

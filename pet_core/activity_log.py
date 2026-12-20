@@ -91,6 +91,7 @@ PROACTIVE_REASON_LABELS: dict[str, str] = {
     "quiet_mode": "当前是安静模式，普通感官/屏幕提醒先不打扰",
     "proactive_disabled": "感官主动提醒已关闭",
     "proactive_off": "主动交互开关已关闭，她不会主动说话或冒泡",
+    "quiet_hours": "现在是夜间自动安静时段，她不会主动说话或冒泡",
     "watchman_proactive_off": "值班员主动播报已关闭",
     "login_proactive_off": "登录提醒主动播报已关闭",
     "screen_proactive_off": "同桌鲸鲸主动搭话已关闭",

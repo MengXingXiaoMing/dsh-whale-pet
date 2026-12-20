@@ -57,7 +57,7 @@ from pet_core.voice import PREVIEW_TEXT, PRESETS, VoiceService
 from pet_core.voice_ui import VoiceTunePanel
 from pet_core.dog_ui import DogVisionPanel
 from pet_core.menu_ui import build_pet_menu
-from pet_core.proactive import is_proactive_enabled, proactive_state, set_proactive_enabled
+from pet_core.proactive import is_proactive_enabled, is_proactive_allowed, proactive_state, set_proactive_enabled, set_quiet_hours
 
 log = logging.getLogger("whale_pet")
 
@@ -809,12 +809,19 @@ class PetWindow(QWidget):
             "wake_word": self._toggle_wake_word,
             "eyes": self._toggle_eyes,
             "proactive": self._toggle_proactive,
+            "quiet_hours": self._toggle_proactive_quiet_hours,
             "studio": lambda: self._open_studio(studio_url),
             "assets": lambda: self._open_external_async("file", self.base_dir / "assets"),
             "state": self._show_status_dialog,
             "quit": self.close_pet,
             "poke": self._emit_poke,
         }
+        try:
+            _qh = proactive_state(self.base_dir, self.config).get("quietHours") or {}
+        except Exception:
+            _qh = {}
+        quiet_enabled = bool(_qh.get("enabled", True))
+        quiet_text = f"{_qh.get('start', '23:00')}–{_qh.get('end', '07:30')}"
         return build_pet_menu(
             None,
             avatar_path=self.base_dir / "assets" / "ui" / "whale_chat_icon_96.png",
@@ -825,6 +832,8 @@ class PetWindow(QWidget):
             wake_word=self._wake_word_enabled(),
             eyes_enabled=self._eyes_enabled(),
             proactive_enabled=self._proactive_enabled(),
+            quiet_hours_enabled=quiet_enabled,
+            quiet_hours_text=quiet_text,
             actions=actions,
         )
 
@@ -898,13 +907,50 @@ class PetWindow(QWidget):
         self._proactive_gate_cache = (key, enabled)
         return enabled
 
+    def _proactive_skip_reason(self) -> str:
+        """返回此刻不该主动打扰的原因：proactive_off / quiet_hours；空串表示允许主动交互。"""
+        if not self._proactive_enabled():
+            return "proactive_off"
+        try:
+            st = proactive_state(self.base_dir, self.config)
+            if st.get("quietNow") and bool((st.get("quietHours") or {}).get("enabled", True)):
+                return "quiet_hours"
+        except Exception:
+            return ""
+        return ""
+
+    def _proactive_allowed(self) -> bool:
+        return not bool(self._proactive_skip_reason())
+
     def _sync_proactive_menu_labels(self) -> None:
-        enabled = self._proactive_enabled()
+        try:
+            st = proactive_state(self.base_dir, self.config)
+        except Exception:
+            st = {"enabled": self._proactive_enabled(), "quietHours": {"enabled": True, "start": "23:00", "end": "07:30"}, "quietNow": False}
+        enabled = bool(st.get("enabled", self._proactive_enabled()))
+        qh = st.get("quietHours") or {}
+        quiet_enabled = bool(qh.get("enabled", True))
+        quiet_now = bool(st.get("quietNow", False))
+        window = f"{qh.get('start', '23:00')}–{qh.get('end', '07:30')}"
+        self._proactive_ui_state = st
         action = getattr(self, "_tray_proactive_action", None)
         if action is not None:
             try:
                 action.setChecked(enabled)
-                action.setText("主动交互：已开启（会主动说话/冒泡）" if enabled else "主动交互：已关闭（不主动说话/冒泡）")
+                if not enabled:
+                    label = "主动交互：已关闭（不主动说话/冒泡）"
+                elif quiet_now:
+                    label = f"主动交互：已开启 · 夜间自动安静中（{window}）"
+                else:
+                    label = "主动交互：已开启（会主动说话/冒泡）"
+                action.setText(label)
+            except Exception:
+                pass
+        qaction = getattr(self, "_tray_quiet_hours_action", None)
+        if qaction is not None:
+            try:
+                qaction.setChecked(quiet_enabled)
+                qaction.setText(f"夜间自动安静（{window}）：{'已开启' if quiet_enabled else '已关闭'}")
             except Exception:
                 pass
 
@@ -928,49 +974,71 @@ class PetWindow(QWidget):
             log.debug("stop proactive voice failed", exc_info=True)
 
     def _sync_proactive_gate(self) -> bool:
-        """让引擎/托盘菜单/待报队列与持久化开关保持一致；小书桌或手机改了文件也能在下一 tick 立即生效。"""
-        enabled = self._proactive_enabled()
+        """让引擎/托盘菜单/待报队列与持久化开关 + 夜间安静时段保持一致；跨进程改了文件下一 tick 生效。"""
+        try:
+            st = proactive_state(self.base_dir, self.config)
+            master = bool(st.get("enabled", True))
+            allowed = bool(st.get("effectiveEnabled", master))
+        except Exception:
+            master = self._proactive_enabled()
+            allowed = master
+            st = {"enabled": master, "effectiveEnabled": allowed, "quietNow": False}
         try:
             if getattr(self, "engine", None) is not None:
-                self.engine.autonomous_bubbles_enabled = enabled
+                self.engine.autonomous_bubbles_enabled = allowed
         except Exception:
             pass
-        prev = getattr(self, "_proactive_last_seen", None)
-        if prev is not None and prev != enabled:
-            if not enabled:
+        prev = getattr(self, "_proactive_last_active", None)
+        if prev is not None and prev != allowed:
+            if not allowed:
                 self._apply_proactive_off_effects()
-            log.info("proactive interaction changed externally -> %s", enabled)
-        self._proactive_last_seen = enabled
+            log.info(
+                "proactive interaction gate changed -> %s (master=%s, quiet_hours=%s)",
+                allowed, master, bool(st.get("quietNow", False)),
+            )
+        self._proactive_last_active = allowed
         self._sync_proactive_menu_labels()
-        return enabled
+        return allowed
 
     def _set_proactive_enabled(self, enabled: bool, *, announce: bool = True, source: str = "local") -> bool:
         enabled = bool(enabled)
         prev = self._proactive_enabled()
         try:
-            set_proactive_enabled(self.base_dir, enabled, source=source)
+            set_proactive_enabled(self.base_dir, enabled, source=source, config=self.config)
         except Exception:
             log.exception("save proactive switch failed")
             return False
         self._proactive_gate_cache = None
-        if not enabled:
+        try:
+            st = proactive_state(self.base_dir, self.config)
+        except Exception:
+            st = {"enabled": enabled, "effectiveEnabled": enabled, "quietNow": False, "quietHours": {"enabled": True, "start": "23:00", "end": "07:30"}}
+        allowed = bool(st.get("effectiveEnabled", enabled))
+        if not allowed:
             self._apply_proactive_off_effects()
-        self._proactive_last_seen = enabled
+        self._proactive_last_active = allowed
         self._sync_proactive_gate()
         try:
             self._log_activity(
                 "settings", "toggle",
                 ("开启" if enabled else "关闭") + "主动交互",
-                "恢复主动说话/冒泡提醒" if enabled else "不再主动说话/冒泡；你找她时仍会正常回应",
+                ("恢复主动说话/冒泡提醒" if allowed else f"现在处于夜间自动安静时段（{((st.get('quietHours') or {}).get('start') or '23:00')}–{((st.get('quietHours') or {}).get('end') or '07:30')}），暂不主动打扰") if enabled else "不再主动说话/冒泡；你找她时仍会正常回应",
                 status="ok", visibility="user", source=source,
             )
         except Exception:
             pass
-        log.info("proactive interaction -> %s (source=%s)", enabled, source)
+        log.info("proactive interaction -> %s (effective=%s, source=%s)", enabled, allowed, source)
         if announce and not getattr(self, "_closing", False) and not getattr(self, "_snapshot_path", None) and prev != enabled:
             try:
                 now = _now()
-                msg = "好呀，我又可以主动陪你说话、提醒你啦～" if enabled else "好，我先不主动说话、不主动冒泡啦，你好好休息～叫我我还是会应。"
+                qh = st.get("quietHours") or {}
+                window = f"{qh.get('start', '23:00')}–{qh.get('end', '07:30')}"
+                if not enabled:
+                    msg = "好，我先不主动说话、不主动冒泡啦，你好好休息～叫我我还是会应。"
+                elif not allowed:
+                    msg = f"好呀，我把主动交互打开啦～不过现在是夜间自动安静时段（{window}），我会先安安静静的，你直接叫我才应～"
+                else:
+                    msg = "好呀，我又可以主动陪你说话、提醒你啦～"
                 self.engine.set_bubble(msg, now, duration=4.5, force=True)
             except Exception:
                 pass
@@ -978,6 +1046,42 @@ class PetWindow(QWidget):
 
     def _toggle_proactive(self) -> None:
         self._set_proactive_enabled(not self._proactive_enabled(), announce=True, source="local")
+
+    def _set_proactive_quiet_hours(self, enabled: bool, *, announce: bool = True, source: str = "local") -> bool:
+        try:
+            st = set_quiet_hours(self.base_dir, enabled=bool(enabled), source=source, config=self.config)
+        except Exception:
+            log.exception("save quiet hours failed")
+            return False
+        self._proactive_gate_cache = None
+        self._sync_proactive_gate()
+        qh = st.get("quietHours") or {}
+        window = f"{qh.get('start', '23:00')}–{qh.get('end', '07:30')}"
+        try:
+            self._log_activity(
+                "settings", "toggle",
+                ("开启" if enabled else "关闭") + "夜间自动安静",
+                f"每天 {window} 自动不主动说话/冒泡；你直接找她仍会正常回应" if enabled else "夜间按主动交互总开关执行",
+                status="ok", visibility="user", source=source,
+            )
+        except Exception:
+            pass
+        log.info("proactive quiet hours -> %s (%s, source=%s)", bool(enabled), window, source)
+        if announce and not getattr(self, "_closing", False) and not getattr(self, "_snapshot_path", None):
+            try:
+                now = _now()
+                msg = f"好，我记住了：每天 {window} 我会自动安静，不主动说话打扰你～" if enabled else "好，夜间自动安静先关掉啦。"
+                self.engine.set_bubble(msg, now, duration=4.5, force=True)
+            except Exception:
+                pass
+        return True
+
+    def _toggle_proactive_quiet_hours(self) -> None:
+        try:
+            qh = (proactive_state(self.base_dir, self.config).get("quietHours") or {})
+        except Exception:
+            qh = {}
+        self._set_proactive_quiet_hours(not bool(qh.get("enabled", True)), announce=True, source="local")
 
     def _choose_voice_preset(self, key: str) -> None:
         if self.voice is None:
@@ -1752,11 +1856,17 @@ class PetWindow(QWidget):
                     except Exception:
                         pass
 
-            # 主动交互总开关：关闭后任何来源（值班员、登录小管家、模式/计时器、感官、屏幕、玩伴、小记）
+            # 主动交互总开关 / 夜间自动安静：任何来源（值班员、登录小管家、模式/计时器、感官、屏幕、玩伴、小记）
             # 都不主动冒泡或语音；你直接找她说话/点按钮的操作仍然正常回应。
-            enabled_fn = getattr(self, "_proactive_enabled", None)
-            if callable(enabled_fn) and not enabled_fn():
-                trace("skipped", "proactive_off")
+            skip_fn = getattr(self, "_proactive_skip_reason", None)
+            skip_reason = ""
+            if callable(skip_fn):
+                try:
+                    skip_reason = str(skip_fn() or "")
+                except Exception:
+                    skip_reason = ""
+            if skip_reason:
+                trace("skipped", skip_reason)
                 return
 
             # 安静型模式（专注/电影/睡前/看家）下，不主动播报普通感官、屏幕、玩伴事件；
@@ -1885,8 +1995,8 @@ class PetWindow(QWidget):
     def _retry_pending_watchman_events(self) -> None:
         """每 tick 尝试补报排队中的任务值班员通知（忙/语音对话/冷却结束后送达一次）。"""
         try:
-            enabled_fn = getattr(self, "_proactive_enabled", None)
-            if callable(enabled_fn) and not enabled_fn():
+            allowed_fn = getattr(self, "_proactive_allowed", None)
+            if callable(allowed_fn) and not allowed_fn():
                 pending0 = getattr(self, "_pending_watchman_events", None)
                 if pending0:
                     pending0.clear()
@@ -2351,8 +2461,8 @@ class PetWindow(QWidget):
     def _on_progress_said(self, text: str) -> None:
         """她在干活中途用 whale_say 主动说的进展：气泡 + 自动语音（若正开着麦克风听主人就不外放）。"""
         try:
-            enabled_fn = getattr(self, "_proactive_enabled", None)
-            if callable(enabled_fn) and not enabled_fn():
+            allowed_fn = getattr(self, "_proactive_allowed", None)
+            if callable(allowed_fn) and not allowed_fn():
                 return
             msg = str(text or "").strip()
             if not msg:
@@ -2473,6 +2583,11 @@ class PetWindow(QWidget):
             self._tray_proactive_action.setChecked(self._proactive_enabled())
             self._tray_proactive_action.triggered.connect(lambda checked=False: self._set_proactive_enabled(bool(checked), announce=True, source="tray"))
             menu.addAction(self._tray_proactive_action)
+            self._tray_quiet_hours_action = QAction("夜间自动安静（23:00–07:30）：已开启", menu)
+            self._tray_quiet_hours_action.setCheckable(True)
+            self._tray_quiet_hours_action.setChecked(True)
+            self._tray_quiet_hours_action.triggered.connect(lambda checked=False: self._set_proactive_quiet_hours(bool(checked), announce=True, source="tray"))
+            menu.addAction(self._tray_quiet_hours_action)
             self._sync_proactive_menu_labels()
             self._tray_eyes_action = QAction("感官常驻观察：已开启（眼睛和耳朵都是我的感官）", menu)
             self._tray_eyes_action.setCheckable(True)
@@ -2754,6 +2869,12 @@ class PetWindow(QWidget):
                 self._set_proactive_enabled(False, announce=False, source="command")
             elif action == "proactive_toggle":
                 self._toggle_proactive()
+            elif action == "proactive_quiet_on":
+                self._set_proactive_quiet_hours(True, announce=False, source="command")
+            elif action == "proactive_quiet_off":
+                self._set_proactive_quiet_hours(False, announce=False, source="command")
+            elif action == "proactive_quiet_toggle":
+                self._toggle_proactive_quiet_hours()
             elif action == "proactive_state":
                 pass
             elif action == "voice_wake_simulate":

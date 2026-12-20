@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-pet",
-  "version": "1.0.8",
+  "version": "1.0.9",
   "description": "鲸鲸：DeepSeek Harness 里的 3D 蓝发鲸鱼女仆桌宠，会看会话状态换动画，带小书桌 Hub、玩伴、模式、日记周报、成长记录、创作工坊、小屋和可选的手机 PWA；首次运行先自检再隔离安装依赖，更新不丢数据。",
   "license": "MIT",
   "author": "MengXingXiaoMing",

@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="口袋鲸鲸">
   <title>口袋鲸鲸</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=7">
+  <link rel="manifest" href="./manifest.webmanifest?v=8">
   <link rel="icon" href="./icons/favicon.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="stylesheet" href="./style.css?v=8">
 </head>
 <body>
 <div id="shell">
@@ -230,7 +230,12 @@
         <div class="card proactive-card">
           <div class="proactive-row">
             <div><b>主动交互</b><span id="setProactiveHint">已开启 · 她会主动说话、冒泡提醒；睡前关掉可避免打搅。</span></div>
-            <button class="switch on" id="setProactiveSwitch" role="switch" aria-checked="true" aria-label="开关主动交互"></button>
+            <button class="switch" id="setProactiveSwitch" role="switch" aria-checked="false" aria-label="开关主动交互"></button>
+          </div>
+          <div class="proactive-divider"></div>
+          <div class="proactive-row">
+            <div><b>夜间自动安静 <span class="quiet-window" id="setQuietWindow">23:00–07:30</span></b><span id="setQuietHoursHint">已开启 · 每天 23:00–07:30 自动不主动说话/冒泡；你直接找她仍会回应。</span></div>
+            <button class="switch on" id="setQuietHoursSwitch" role="switch" aria-checked="true" aria-label="开关夜间自动安静"></button>
           </div>
         </div>
 
@@ -260,6 +265,6 @@
   </div>
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 </div>
-<script src="./app.js?v=7" defer></script>
+<script src="./app.js?v=8" defer></script>
 </body>
 </html>
