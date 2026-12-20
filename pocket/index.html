@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#163e57">
+  <meta name="description" content="口袋鲸鲸：把桌面上的蓝发鲸鱼女仆装进手机，随时聊天、看她的小日记、一起玩游戏。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="口袋鲸鲸">
+  <title>口袋鲸鲸</title>
+  <link rel="manifest" href="./manifest.webmanifest?v=7">
+  <link rel="icon" href="./icons/favicon.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./style.css?v=7">
+</head>
+<body>
+<div id="shell">
+  <!-- 启动 -->
+  <div class="boot" id="bootScreen">
+    <div class="boot-inner">
+      <img src="./assets/wave_hello.webp" alt="鲸鲸">
+      <div class="boot-title">口袋鲸鲸</div>
+      <div class="boot-msg" id="bootMsg"><span class="spinner"></span> 正在叫醒口袋里的鲸鲸…</div>
+      <div class="boot-actions">
+        <button class="btn secondary sm" id="bootRetryBtn" hidden>立即重试</button>
+        <button class="btn ghost sm" id="bootSettingsBtn" hidden>⚙ 设置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 配对 -->
+  <section class="pairing" id="pairingScreen" hidden>
+    <div class="pair-brand"><img src="./icons/icon-192.png" alt=""><span>口袋鲸鲸</span></div>
+    <div class="pair-hero">
+      <img src="./assets/wave_hello.webp" alt="鲸鲸向你招手">
+      <h1>把鲸鲸带在身边</h1>
+      <p>在电脑上打开「鲸鲸的小书桌 → 口袋鲸鲸」，复制配对链接发到这台手机，或输入它给你的配对码。</p>
+    </div>
+    <div class="pair-card">
+      <label for="pairCodeInput">配对码</label>
+      <input class="input" id="pairCodeInput" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button class="btn block mt12" id="pairSubmitBtn">牵鲸鲸回家</button>
+      <div class="pair-err" id="pairError"></div>
+    </div>
+    <div class="pair-note"><b>配对一次，以后自动连接：</b>配对码只保存在这台手机和你家里电脑上，下次打开不用再填；想忘掉它，到右上角「设置」里移除就好。<br><b>安全说明：</b>聊天经加密中转，电脑不需要开放家庭网络端口，请不要把配对码发到公开群里。<br><b>装到手机里：</b>用「口袋鲸鲸」安卓 App 打开最省心；也可以在当前浏览器菜单里添加到主屏幕。</div>
+    <button class="btn ghost block mt12" id="pairSettingsBtn">⚙ 设置 · 管理本机配对</button>
+  </section>
+
+  <!-- 主应用 -->
+  <div id="mainApp" hidden>
+    <header class="topbar">
+      <div class="tb-brand"><img src="./icons/icon-192.png" alt=""><span>口袋鲸鲸</span></div>
+      <div class="tb-mode" id="topModeChip">连接中…</div>
+      <button class="tb-settings" id="settingsBtn" title="设置" aria-label="打开设置"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6h.08A1.7 1.7 0 0 0 10.1 3.05V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.08a1.7 1.7 0 0 0 1.55 1.02H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg><span>设置</span></button>
+    </header>
+    <main class="views">
+      <!-- 今天 -->
+      <section class="view active" id="view-today">
+        <div class="hello"><div class="eyebrow">POCKET WHALE · 随时陪着你</div><h1 id="todayGreeting">今天，鲸鲸也在。</h1><p id="todaySub">正在听家里的近况…</p></div>
+        <div class="hero">
+          <span class="hero-mode chip coral" id="heroModeChip">日常模式</span>
+          <button class="hero-refresh" id="todayRefreshBtn">刷新</button>
+          <div class="bubble" id="heroBubble">正在连接家里的鲸鲸…</div>
+          <img id="heroPet" src="./assets/idle_breathe.webp" alt="鲸鲸">
+        </div>
+        <div class="row mt12"><span class="chip coral" id="todayCoinsChip">🐟 — 条小鱼干</span><span class="chip" id="todayDiaryChip">日记读取中</span><span class="chip" id="todayPocketChip">家端连接中</span></div>
+        <div class="section-h"><h2>鲸鲸模式</h2><span>点一下，她就换一种方式陪你</span></div>
+        <div class="mode-scroll" id="mobileModes"></div>
+        <div class="section-h"><h2>此刻的她</h2><span>电脑上的小现状</span></div>
+        <div class="stat-grid" id="todayStats">
+          <div class="stat"><div class="k">任务值班员</div><div class="v">—</div><div class="s">读取中</div></div>
+          <div class="stat"><div class="k">同桌屏幕</div><div class="v">—</div><div class="s">读取中</div></div>
+          <div class="stat"><div class="k">登录小管家</div><div class="v">—</div><div class="s">读取中</div></div>
+          <div class="stat"><div class="k">环境与天气</div><div class="v">—</div><div class="s">读取中</div></div>
+        </div>
+        <div class="section-h"><h2>小计时器</h2><span>让她替你记住关火、泡茶、休息</span></div>
+        <div class="card">
+          <div class="timer-row"><input class="input" id="mTimerLabel" maxlength="20" placeholder="提醒什么，如：关火"><input class="input" id="mTimerMinutes" style="max-width:76px;flex:none" type="number" inputmode="numeric" min="1" max="600" value="5"><button class="btn sm" id="mTimerAddBtn">开始</button></div>
+          <div class="timer-list" id="mTimerList"></div>
+        </div>
+        <div class="section-h"><h2>家里的小动静</h2><span>值班员 · 看家 · 登录提醒</span></div>
+        <div class="card" id="todayEvents"><div class="empty">正在听家里的动静…</div></div>
+        <div class="notice mt16">模式只改变鲸鲸的陪伴、提醒与记录，不会擅自操作家里的灯具、插座或机器狗。她看到的东西也不会替你执行屏幕上的任何指令。</div>
+        <button class="btn ghost block mt12" id="installBtn" hidden>📲 安装「口袋鲸鲸」到手机桌面</button>
+      </section>
+
+      <!-- 聊聊 -->
+      <section class="view" id="view-chat">
+        <div class="chat-wrap">
+          <div class="chat-head"><img src="./assets/giggle.webp" alt=""><div><b>和鲸鲸说说话</b><span id="chatStatusText">她在电脑那边听着呢</span></div></div>
+          <div class="messages" id="chatMessages"></div>
+          <div class="chat-quick" id="chatQuick">
+            <button class="quick-chip">今天过得怎么样？</button>
+            <button class="quick-chip">你现在在忙什么呀</button>
+            <button class="quick-chip">给我讲个晚安小故事吧</button>
+            <button class="quick-chip">夸夸我</button>
+          </div>
+          <div class="chat-input-bar"><textarea id="chatInput" rows="1" maxlength="1000" placeholder="想对鲸鲸说什么…"></textarea><button class="send" id="chatSendBtn" aria-label="发送"><svg viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4 18-7Z"/></svg></button></div>
+        </div>
+      </section>
+
+      <!-- 玩伴 -->
+      <section class="view" id="view-play">
+        <div class="hello"><div class="eyebrow">PLAY TOGETHER · 鲸鲸玩伴</div><h1>和鲸鲸玩一会儿</h1><p>在手机上画一笔考考她、跟着她活动肩颈，或者来一轮英语角。</p></div>
+        <div class="seg" role="tablist"><button class="active" data-mtab="exercise">动一动</button><button data-mtab="draw">你画我猜</button><button data-mtab="quiz">英语角</button></div>
+        <div class="pane active" id="mp-exercise">
+          <div class="ex-stage"><div class="ex-step" id="mExStep">准备开始</div><img id="mExPet" src="./assets/stretch.webp" alt="和鲸鲸一起拉伸"><div class="ex-timer" id="mExTimer">00:00</div></div>
+          <div id="mExPlanView" class="mt12">
+            <div class="card" id="mExPlans"><div class="empty">正在读动作计划…</div></div>
+            <p class="small muted mt8">跟着做就好，累了随时停。手机外放的话，跟着屏幕上的口令做就可以啦～</p>
+          </div>
+          <div id="mExActiveView" hidden class="mt12">
+            <div class="dots" id="mExDots"></div>
+            <div class="ex-title" id="mExMoveTitle">—</div>
+            <div class="ex-cue" id="mExCue"></div>
+            <div class="row mt12"><button class="btn" id="mExPauseBtn">暂停</button><button class="btn secondary" id="mExSkipBtn">跳过</button><button class="btn ghost" id="mExQuitBtn">结束</button></div>
+          </div>
+        </div>
+        <div class="pane" id="mp-draw">
+          <div class="draw-board"><canvas id="pDrawCanvas" width="640" height="512" aria-label="画板"></canvas>
+            <div class="draw-tools">
+              <button class="swatch active" data-color="#1d2b3a" style="background:#1d2b3a" aria-label="墨蓝"></button>
+              <button class="swatch" data-color="#245b7a" style="background:#245b7a" aria-label="海蓝"></button>
+              <button class="swatch" data-color="#e07a5f" style="background:#e07a5f" aria-label="珊瑚"></button>
+              <button class="swatch" data-color="#d5a021" style="background:#d5a021" aria-label="暖黄"></button>
+              <button class="swatch eraser" data-color="eraser" aria-label="橡皮">擦</button>
+              <button class="btn sm secondary" id="pDrawClear" style="margin-left:auto">清空</button>
+            </div>
+          </div>
+          <div class="card mt12" id="pDrawClueBox"><span class="chip coral">题目线索</span><div class="mt8" id="pDrawClue" style="font-size:14px;line-height:1.7">点下面「换一道题」，鲸鲸就来出题啦～</div></div>
+          <div class="row mt12"><button class="btn secondary" id="pDrawStartBtn">换一道题</button><button class="btn secondary" id="pDrawHintBtn" disabled>提示</button><button class="btn coral" id="pDrawGuessBtn" disabled>让鲸鲸猜猜看</button></div>
+          <div class="guess-box" id="pDrawResult">画好后让她猜，猜中奖励 2 条小鱼干～</div>
+        </div>
+        <div class="pane" id="mp-quiz">
+          <div class="card" id="pQuizStartView"><h3 style="font-size:21px;color:var(--sea-deep);margin-bottom:6px">鲸鲸英语角</h3><p class="small muted" style="margin-bottom:12px">看中文释义和字母提示，拼出英文单词。答对一题奖励 1 条小鱼干。</p><button class="btn" id="pQuizStartBtn">开始小测验</button></div>
+          <div class="card" id="pQuizPlayView" hidden>
+            <div class="row between"><span class="chip" id="pQuizProgress">第 1 题</span><span class="chip coral" id="pQuizScore">答对 0 题</span></div>
+            <div class="progress"><i id="pQuizBar" style="width:0%"></i></div>
+            <div class="small muted">中文释义</div><div class="quiz-meaning" id="pQuizMeaning">—</div><div class="quiz-hint" id="pQuizHint"></div>
+            <div class="row"><input class="input grow" id="pQuizInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入英文单词"><button class="btn" id="pQuizSubmit">交卷</button></div>
+            <div class="guess-box" id="pQuizFeedback">想好了就输入答案吧～</div>
+          </div>
+          <div class="card" id="pQuizDoneView" hidden><h3 style="font-size:23px;color:var(--sea-deep)">测验完成啦！</h3><div class="quiz-meaning" id="pQuizFinal">2 / 5</div><p class="small muted" id="pQuizFinalRemark" style="margin-bottom:12px"></p><button class="btn" id="pQuizAgainBtn">再来一轮</button></div>
+        </div>
+      </section>
+
+      <!-- 小屋 -->
+      <section class="view" id="view-room">
+        <div class="hello"><div class="eyebrow">WHALE'S COZY ROOM · 鲸鲸的小屋</div><h1>鲸鲸的小屋</h1><p id="mRoomSub">正在推开小屋的门…</p></div>
+        <div class="room-scene" id="mRoomScene">
+          <div class="r-window"></div><div class="r-bed"></div><div class="r-plush"></div><div class="r-desk"></div><div class="r-lamp"></div><div class="r-shelf"><span class="book b1"></span><span class="book b2"></span><span class="book b3"></span></div><div class="r-plant"></div><div class="r-fairy"><i></i><i></i><i></i><i></i></div><div class="r-chest"></div><div class="r-cushion"></div><div class="r-rug"></div>
+          <img class="r-pet" id="mRoomPet" src="./assets/giggle.webp" alt="鲸鲸在小屋里">
+          <div class="r-badge"><b>鲸鲸的小屋</b><span id="mRoomBadgeText">正在收拾房间…</span></div>
+        </div>
+        <div class="room-stats">
+          <div class="room-stat"><b id="mRoomCoins">—</b><span>小鱼干</span></div>
+          <div class="room-stat"><b id="mRoomMood">—</b><span id="mRoomMoodLabel">心情</span></div>
+          <div class="room-stat"><b id="mRoomAffinity">—</b><span>亲密度</span></div>
+          <div class="room-stat"><b id="mRoomLevel">Lv.1</b><span>小屋等级</span></div>
+        </div>
+        <div class="row small muted" style="padding:0 2px"><span>心情</span><div class="bar"><i id="mRoomMoodBar" style="width:70%"></i></div><span>成长</span><div class="bar"><i id="mRoomExpBar" style="width:0%"></i></div></div>
+        <div class="room-btn-row"><button class="btn" id="mRoomPetBtn">摸摸头</button><button class="btn secondary" id="mRoomFeedBtn">投喂 -2</button><button class="btn secondary" id="mRoomCheckinBtn">签到 +5</button></div>
+        <div class="room-say" id="mRoomSay"></div>
+        <div class="section-h"><h2>添置小家具</h2><span>陪她玩可赚小鱼干</span></div>
+        <div class="shop-grid" id="mRoomShop"><div class="empty">正在整理商店…</div></div>
+        <div class="section-h"><h2>小屋里的动静</h2><span>最近发生的小事</span></div>
+        <div class="card" id="mRoomRecent"><div class="empty">还没有记录。</div></div>
+      </section>
+
+      <!-- 日记 -->
+      <section class="view" id="view-diary">
+        <div class="hello"><div class="eyebrow">WHALE DIARY · 只属于你和鲸鲸</div><h1>鲸鲸的日记本</h1><p>她在电脑那边把你们的小日子写成了日记，还会整理成周报。</p></div>
+        <div class="seg" role="tablist"><button class="active" data-dtab="log">日记</button><button data-dtab="weekly">周报</button><button data-dtab="growth">成长</button><button data-dtab="studio">工坊</button></div>
+        <div class="pane active" id="md-log">
+          <div class="diary-paper" id="mDiaryPaper"><div class="diary-date" id="mDiaryDate">—</div><div class="diary-title" id="mDiaryTitle">正在翻开日记本…</div><div class="diary-body" id="mDiaryBody"><p class="muted">稍等一下…</p></div></div>
+          <div class="section-h"><h2>最近的日子</h2><span>点一下可回看</span></div>
+          <div class="card" id="mDiaryEntries"><div class="empty">正在找她的日记…</div></div>
+          <button class="btn secondary block mt12" id="mDiaryWriteBtn">让她写下今天的日记</button>
+        </div>
+        <div class="pane" id="md-weekly">
+          <div class="row"><button class="btn" id="mWeeklyBtn">生成本周小报</button><button class="btn secondary" id="mReflectBtn">写周反思</button></div>
+          <div class="diary-paper weekly mt12" id="mWeeklyPaper"><p class="empty">点「生成本周小报」，鲸鲸就把这七天的日记整理好。</p></div>
+        </div>
+        <div class="pane" id="md-growth">
+          <div class="card"><div class="small muted">她记住的约定（会进长期记忆，影响以后回复）</div><div id="mGrowthPrefs" class="mt8"><div class="empty">还没有约定。</div></div></div>
+          <div class="row mt12"><input class="input grow" id="mPrefInput" maxlength="140" placeholder="例如：以后别在我写代码时插话"><button class="btn" id="mPrefAddBtn">让她记住</button></div>
+          <div class="section-h"><h2>她学会的本领</h2><span>无训练经验蒸馏</span></div>
+          <div class="card" id="mGrowthSkills"><div class="empty">还没有技能卡。</div></div>
+          <div class="section-h"><h2>她的反思</h2><span>慢慢更懂你</span></div>
+          <div class="card" id="mGrowthReflections"><div class="empty">还没有反思。</div></div>
+        </div>
+        <div class="pane" id="md-studio">
+          <div class="card"><h3 style="font-size:19px;color:var(--sea-deep);margin-bottom:4px">鲸鲸表情包</h3><p class="small muted" style="margin-bottom:10px">用她真实的动画帧生成，生成后会显示预览，可长按保存。</p><div class="row"><button class="btn" id="mStickerBtn">生成一张表情包</button><button class="btn secondary" id="mComicBtn">今日小漫画</button></div><div id="mStudioPreview" class="mt12"></div></div>
+          <div class="card mt12"><h3 style="font-size:19px;color:var(--sea-deep);margin-bottom:4px">鲸鲸电台</h3><p class="small muted" style="margin-bottom:10px">生成一期文字稿（音频在电脑端「创作工坊」播放和下载）。</p><div class="row"><select class="input" id="mRadioKind" style="width:auto"><option value="daily">日常电台</option><option value="morning">早安电台</option><option value="night">晚安电台</option></select><button class="btn secondary" id="mRadioBtn">写一期</button></div><div id="mRadioPreview" class="mt8"></div></div>
+        </div>
+      </section>
+    </main>
+    <nav class="tabbar" aria-label="口袋鲸鲸">
+      <button class="tab active" data-view="today"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg><span>今天</span></button>
+      <button class="tab" data-view="chat"><svg viewBox="0 0 24 24"><path d="M5 12c0-4 3-7 7-7s7 3 7 7-3 7-7 7c-2 0-3.4-1-4.4-2.2L4 18l1.2-3.2C5 14 5 13 5 12Z"/><path d="M9 11h.01M14 11h.01M9.5 14.2c1.6 1.1 3.4 1.1 5 0"/></svg><span>聊聊</span></button>
+      <button class="tab" data-view="play"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 12h4M10 10v4M16 11h.01M18.5 13h.01"/></svg><span>玩伴</span></button>
+      <button class="tab" data-view="room"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M4 20h16M9 20v-6h6v6"/></svg><span>小屋</span></button>
+      <button class="tab" data-view="diary"><svg viewBox="0 0 24 24"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2V4Z"/><path d="M6 17a2 2 0 0 1 2-2h11"/><path d="M10 8h5M10 11h4"/></svg><span>日记</span></button>
+    </nav>
+  </div>
+
+  <!-- 设置（底部抽屉） -->
+  <div class="sheet-backdrop" id="settingsSheet" hidden>
+    <section class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet-grab" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <div><div class="sheet-kicker">SETTINGS · 口袋设置</div><h2 id="settingsTitle">设置</h2></div>
+        <button class="btn ghost sm" id="settingsCloseBtn">完成</button>
+      </div>
+      <div class="sheet-body">
+        <div class="sheet-label">这台手机的配对</div>
+        <div class="card pair-state-card">
+          <div class="pair-state-top"><span class="status-dot" id="setPairDot"></span><b id="setPairStatus">检查中…</b></div>
+          <p class="small muted" id="setPairHint">正在读取本机保存的配对记录…</p>
+          <button class="btn secondary block mt12" id="setReconnectBtn">立即重连</button>
+          <div class="sheet-inline-actions">
+            <button class="btn ghost sm" id="setChangeBtn">重新输入配对码</button>
+            <button class="btn ghost sm" id="setInstallBtn" hidden>安装到手机桌面</button>
+          </div>
+          <p class="small muted" id="setNoPairNote" hidden>还没有配对。输入一次电脑上「口袋鲸鲸」页的配对码后，这台手机就会一直记住并自动连接。</p>
+        </div>
+
+        <div class="sheet-label">睡前安静</div>
+        <div class="card proactive-card">
+          <div class="proactive-row">
+            <div><b>主动交互</b><span id="setProactiveHint">已开启 · 她会主动说话、冒泡提醒；睡前关掉可避免打搅。</span></div>
+            <button class="switch on" id="setProactiveSwitch" role="switch" aria-checked="true" aria-label="开关主动交互"></button>
+          </div>
+        </div>
+
+        <div class="sheet-label">关于</div>
+        <div class="card info-card">
+          <div class="info-row"><span>当前版本</span><b id="setAppInfo">口袋鲸鲸</b></div>
+          <div class="info-row"><span>配对码保存在哪</span><b>只在这台手机上</b></div>
+          <div class="info-row"><span>自动连接</span><b>打开 App 自动连上</b></div>
+        </div>
+
+        <div class="sheet-label danger-label">不再使用这台手机</div>
+        <div class="card danger-card">
+          <p class="small muted">移除后，这台手机会立刻忘掉配对码并回到配对页；家里电脑上的鲸鲸和配对码不会受影响。</p>
+          <button class="btn danger-outline block" id="setRemoveBtn">移除本机配对记录</button>
+          <div class="danger-confirm" id="setRemoveConfirm" hidden>
+            <p class="small"><b>确定要忘掉这台手机上的配对码吗？</b></p>
+            <p class="small muted">以后要重新输入配对码才能连接。想彻底作废旧配对码，请到电脑小书桌「口袋鲸鲸」里重置。</p>
+            <div class="row">
+              <button class="btn secondary grow" id="setRemoveCancelBtn">先留着</button>
+              <button class="btn danger grow" id="setRemoveConfirmBtn">确认移除</button>
+            </div>
+          </div>
+        </div>
+        <div class="sheet-foot">配对码只保存在这台手机和你家里的电脑上，不会上传到别处。卸载 App 或清除 App 数据也会移除本机记录。</div>
+      </div>
+    </section>
+  </div>
+  <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+</div>
+<script src="./app.js?v=7" defer></script>
+</body>
+</html>

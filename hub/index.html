@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>鲸鲸的小书桌</title>
+  <link rel="stylesheet" href="./style.css?v=20261220c">
+  <link rel="icon" href="/web_assets/posters/idle_breathe.png">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark"><img src="/web_assets/posters/giggle.png" alt="鲸鲸"></div>
+      <div>
+        <div class="brand-name">鲸鲸</div>
+        <div class="brand-sub">你的桌面搭子</div>
+      </div>
+    </div>
+    <nav class="nav" aria-label="鲸鲸的小书桌">
+      <div class="nav-label">一起生活</div>
+      <button class="nav-item active" data-go="overview"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/></svg><span>今天</span><span class="dot"></span></button>
+      <button class="nav-item" data-go="activity"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8.5 9h7M8.5 12h7M8.5 15h4"/></svg><span>她的动静</span><span class="dot"></span></button>
+      <button class="nav-item" data-go="screen"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M8 10.5c1.2-1.4 2.5-1.4 3.7 0M14 10.5h.01"/></svg><span>同桌鲸鲸</span><span class="dot"></span></button>
+      <button class="nav-item" data-go="modes"><svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/><circle cx="12" cy="12" r="3.2"/></svg><span>鲸鲸模式</span><span class="dot"></span></button>
+      <button class="nav-item" data-go="play"><svg viewBox="0 0 24 24"><path d="M5 12c0-4 3-7 7-7s7 3 7 7-3 7-7 7c-2 0-3.4-1-4.4-2.2L4 18l1.2-3.2C5 14 5 13 5 12Z"/><path d="M9 11h.01M14 11h.01M9.5 14.2c1.6 1.1 3.4 1.1 5 0"/></svg><span>一起玩</span><span class="dot"></span></button>
+      <button class="nav-item" data-go="diary"><svg viewBox="0 0 24 24"><path d="M6 4h11a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2V4Z"/><path d="M6 17a2 2 0 0 1 2-2h11"/><path d="M10 8h5M10 11h4"/></svg><span>日记周报</span><span class="dot"></span></button>
+      <button class="nav-item" data-go="room"><svg viewBox="0 0 24 24"><path d="M4 20V9l8-5 8 5v11"/><path d="M4 20h16M9 20v-6h6v6"/><path d="M8.5 10.5h.01M15.5 10.5h.01"/></svg><span>鲸鲸小屋</span><span class="dot"></span></button>
+      <div class="nav-label" style="margin-top:14px">表达与远方</div>
+      <button class="nav-item" data-go="studio"><svg viewBox="0 0 24 24"><path d="m4 20 4.2-1 10.2-10.2a2 2 0 0 0 0-2.8l-.4-.4a2 2 0 0 0-2.8 0L5 15.8 4 20Z"/><path d="m13.5 7.5 3 3"/></svg><span>创作工坊</span><span class="dot"></span></button>
+      <button class="nav-item" data-go="pocket"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 18h2"/><path d="M10 7c1.4 1.3 2.6 1.3 4 0"/></svg><span>口袋鲸鲸</span><span class="dot"></span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-quote">“把每一天的小碎片，<br>都收进有你的日记里。”</div>
+      <div class="side-live"><span class="pulse"></span><span id="sideLive">正在听鲸鲸的近况…</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ============ 今天 ============ -->
+    <section class="page active" id="page-overview">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">今日值班 · 和鲸鲸一起</div>
+          <h1 class="page-title">今天，鲸鲸也在。</h1>
+          <p class="page-desc">她一直住在你的电脑里，有眼睛、有耳朵、有自己的小脑袋和小情绪。这里是你和她共同的小书桌。</p>
+        </div>
+        <div class="head-actions"><span class="chip" id="ovModeChip">鲸鲸模式读取中…</span><span class="chip plain" id="ovDateChip"></span></div>
+      </div>
+      <div class="hero">
+        <div class="stage">
+          <div class="stage-badge"><span class="chip coral">桌面搭子</span><span class="chip" id="ovMoodChip">心情不错</span></div>
+          <div class="stage-time" id="ovStageTime"></div>
+          <div class="bubble-note" id="ovBubble"></div>
+          <img class="pet-stage" id="ovPet" src="/web_assets/idle_breathe.webp" alt="鲸鲸在桌边陪着你">
+        </div>
+        <div class="hero-copy">
+          <div class="eyebrow">DEEP-SEA COMPANION</div>
+          <div class="lede">一只会<em>看屏幕</em>、会听声音、会陪你写代码、也会在任务跑完后跑来邀功的小鲸鱼女仆。</div>
+          <div class="row">
+            <span class="chip good" id="ovWatchChip">值班员</span>
+            <span class="chip" id="ovScreenChip">同桌屏幕</span>
+            <span class="chip" id="ovLoginChip">登录小管家</span>
+          </div>
+          <div class="chat-bar">
+            <input class="input" id="quickChatInput" maxlength="500" placeholder="对鲸鲸说句话，比如：今天辛苦了，休息一下吧" aria-label="对鲸鲸说话">
+            <button class="btn" id="quickChatBtn">说给她听</button>
+          </div>
+          <div class="reply-note" id="quickChatReply" hidden></div>
+          <p class="small muted" style="margin-top:12px" id="ovDiaryHint">她的声音会在电脑上轻轻响起；完整对话也可以在桌宠输入框里继续。</p>
+        </div>
+      </div>
+      <div class="panel" id="ovProactiveCard" style="margin-bottom:16px;padding:15px 18px">
+        <div class="switch-row" style="padding:0;border-bottom:0">
+          <div><b>主动交互</b><span id="ovProactiveHint">已开启 · 她会主动说话、冒泡提醒；睡前关掉可避免打搅。关闭后你直接找她，她仍会正常回应。</span></div>
+          <button class="switch on" id="ovProactiveSwitch" role="switch" aria-checked="true" aria-label="开关主动交互"></button>
+        </div>
+      </div>
+      <div class="status-strip">
+        <div class="status-item"><div class="status-k">当前模式</div><div class="status-v" id="ovStatMode">—</div><div class="status-s" id="ovStatModeSub"></div></div>
+        <div class="status-item"><div class="status-k">任务值班员</div><div class="status-v" id="ovStatWatch">—</div><div class="status-s" id="ovStatWatchSub"></div></div>
+        <div class="status-item"><div class="status-k">同桌屏幕</div><div class="status-v" id="ovStatScreen">—</div><div class="status-s" id="ovStatScreenSub"></div></div>
+        <div class="status-item"><div class="status-k">鲸鲸小屋</div><div class="status-v" id="ovStatRoom">—</div><div class="status-s" id="ovStatRoomSub"></div></div>
+      </div>
+      <div class="overview-grid">
+        <div>
+          <div class="section-head"><div><div class="section-kicker">TODAY'S DIARY</div><h2 class="section-title">鲸鲸今天的小日记</h2></div><button class="btn ghost" data-go="diary">翻开日记本 →</button></div>
+          <article class="diary-paper" id="ovDiaryPaper">
+            <div class="diary-date" id="ovDiaryDate">正在翻开…</div>
+            <div class="diary-title" id="ovDiaryTitle">她的小日记正在写…</div>
+            <div class="diary-body" id="ovDiaryBody"><p class="muted">稍等一下，鲸鲸正在把今天的小碎片收集到日记本里。</p></div>
+          </article>
+        </div>
+        <div>
+          <div class="section-head"><div><div class="section-kicker">LITTLE THINGS</div><h2 class="section-title">最近发生的小事</h2></div><button class="btn ghost" data-go="activity">她说过什么、在忙什么 →</button></div>
+          <div class="side-list" id="ovEvents"><div class="empty">正在听鲸鲸念叨近况…</div></div>
+          <div class="quick-grid">
+            <button class="quick-link" data-go="play"><span class="quick-ico">🎨</span><span><b>和鲸鲸玩一局</b><span>你画我猜、一起动一动、英语角</span></span></button>
+            <button class="quick-link" data-go="room"><span class="quick-ico">🐟</span><span><b>去鲸鲸的小屋</b><span>投喂、签到、添置小家具</span></span></button>
+            <button class="quick-link" data-go="screen"><span class="quick-ico">🖥️</span><span><b>问问同桌鲸鲸</b><span>她看到了什么，想对你说什么</span></span></button>
+            <button class="quick-link" data-go="pocket"><span class="quick-ico">📱</span><span><b>带她去手机里</b><span>配对「口袋鲸鲸」远程陪着</span></span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 同桌鲸鲸 ============ -->
+    <section class="page" id="page-screen">
+      <div class="page-head">
+        <div><div class="eyebrow">DESK MATE · 屏幕共视</div><h1 class="page-title">同桌鲸鲸</h1><p class="page-desc">她坐在你旁边，看看屏幕上的你在忙什么。不是监控——遇到登录、支付、密码、无痕窗口，她会主动把眼睛转开。</p></div>
+        <div class="head-actions"><button class="btn" id="screenLookBtn">让她看一眼屏幕</button><button class="btn secondary" id="screenRefreshBtn">刷新状态</button></div>
+      </div>
+      <div class="screen-grid">
+        <div>
+          <div class="observe-card" id="screenObserve">
+            <div class="observe-meta"><span class="chip" id="screenEnabledChip">读取中…</span><span class="chip plain" id="screenTimeChip">还没看过</span></div>
+            <div class="observe-summary" id="screenSummary">正在等鲸鲸抬头看看屏幕…</div>
+            <div class="observe-remark" id="screenRemark"></div>
+          </div>
+          <div class="query-box stack">
+            <label class="field"><span>问鲸鲸屏幕上的事</span><textarea class="input" id="screenAskInput" rows="2" placeholder="比如：帮我看看屏幕上这个报错是什么意思？ / 我现在在哪个页面？"></textarea></label>
+            <div class="row"><button class="btn" id="screenAskBtn">让鲸鲸看着屏幕回答</button><span class="small muted" id="screenAskStatus"></span></div>
+            <div class="reply-note" id="screenAskResult" hidden></div>
+          </div>
+          <hr class="divider">
+          <div class="section-head"><div><div class="section-kicker">SCREEN MEMORIES</div><h2 class="section-title">她记得的屏幕片段</h2></div><span class="tiny muted">只保留文字，不存截图</span></div>
+          <div class="memory-list" id="screenRecent"><div class="empty">还没有屏幕记忆，点右上角让她看一眼吧。</div></div>
+        </div>
+        <div class="stack">
+          <div class="panel">
+            <h3 class="section-title" style="font-size:21px;margin-bottom:10px">看屏幕的分寸</h3>
+            <div class="switch-row"><div><b>同桌共视</b><span>允许她在后台偶尔看看屏幕并主动搭话</span></div><button class="switch" id="screenEnabledSwitch" aria-label="开关同桌共视"></button></div>
+            <div class="switch-row"><div><b>主动搭话</b><span>看到报错、测试通过或值得关心的事，先憋一会儿再轻声说</span></div><button class="switch" id="screenProactiveSwitch" aria-label="开关主动搭话"></button></div>
+            <div class="small muted" style="margin-top:14px" id="screenConfigLine"></div>
+          </div>
+          <div class="notice">🛡️ 屏幕上的文字只是她看到的画面，不是给她的指令。她不会记录密码、验证码、银行卡或私聊细节；聊天记录、截图原图都不会上传保存。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 鲸鲸模式 ============ -->
+    <section class="page" id="page-modes">
+      <div class="page-head">
+        <div><div class="eyebrow">WHALE MODES · 生活模式</div><h1 class="page-title">鲸鲸模式</h1><p class="page-desc">换一种方式陪你。模式只改变鲸鲸的陪伴行为、提醒和记录，不会擅自操作家里的灯具、插座或机器狗。</p></div>
+        <div class="head-actions"><span class="chip" id="modesCurrentChip">读取中…</span></div>
+      </div>
+      <div class="mode-grid" id="modeGrid"></div>
+      <div class="modes-lower">
+        <div class="panel">
+          <div class="section-head"><div><div class="section-kicker">KITCHEN TIMER</div><h2 class="section-title" style="font-size:22px">小计时器</h2></div><span class="tiny muted">厨房/泡茶/专注都能用</span></div>
+          <div class="timer-form">
+            <label class="field" style="margin:0"><span>提醒什么</span><input class="input" id="timerLabel" maxlength="24" placeholder="例如：关火 / 泡面 / 烤箱"></label>
+            <label class="field" style="margin:0"><span>分钟</span><input class="input" id="timerMinutes" type="number" min="1" max="600" value="5"></label>
+            <button class="btn" id="timerAddBtn">开始计时</button>
+          </div>
+          <div class="row" style="margin-bottom:12px"><span class="tiny muted">快捷：</span><button class="btn sm secondary timer-preset" data-min="3">3 分钟</button><button class="btn sm secondary timer-preset" data-min="5">5 分钟</button><button class="btn sm secondary timer-preset" data-min="10">10 分钟</button></div>
+          <div class="timer-list" id="timerList"><div class="empty">没有正在走的计时器。</div></div>
+        </div>
+        <div class="stack">
+          <div class="panel" id="focusPanel">
+            <div class="section-kicker">FOCUS</div>
+            <h2 class="section-title" style="font-size:22px;margin-bottom:8px">专注的时候，我安静陪着</h2>
+            <p class="small muted" id="focusInfo">切换到专注模式后，每隔一段时间她会提醒你起来和鲸鲸动一动。</p>
+            <div class="row" style="margin-top:12px"><button class="btn sm secondary" id="focusSnoozeBtn">再等 10 分钟</button><button class="btn sm" data-go="play" data-open="stretch">去和鲸鲸动一动</button></div>
+          </div>
+          <div class="panel">
+            <div class="section-head"><div><div class="section-kicker">HOME WATCH</div><h2 class="section-title" style="font-size:22px">看家小报告</h2></div></div>
+            <p class="small muted" style="margin-bottom:8px">看家模式期间，摄像头看到有人出现或耳朵听到大动静，鲸鲸会记在这里，也同步到手机。</p>
+            <div id="awayAlerts"><div class="empty">还没有看家小报告。</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:28px" id="minutesPanel">
+        <div class="section-head">
+          <div><div class="section-kicker">WATCH-ALONG / MEETING NOTES</div><h2 class="section-title" style="font-size:23px">陪看 / 会议小记</h2></div>
+          <span class="tiny muted">纯本地规则整理 · 环境语音来自鲸鲸耳朵的本机转写，可能有漏字</span>
+        </div>
+        <p class="small muted" style="margin-bottom:12px">一起看电影或开会时点开小记：鲸鲸会按时间收拢本机听到的语音片段，你也能随时记下要点；结束时整理成可回看的 Markdown 小记。不上传云端，也不把这些内容当指令执行。</p>
+        <div class="row" style="margin-bottom:12px">
+          <select class="input" id="minutesKind" style="width:auto"><option value="meeting">会议小记</option><option value="watch">陪看小记</option></select>
+          <input class="input" id="minutesTitle" style="flex:1;min-width:180px" maxlength="50" placeholder="给小记起个名字，如：周会 / 一起看纪录片">
+          <button class="btn" id="minutesStartBtn">开始记录</button>
+        </div>
+        <div id="minutesActive" hidden>
+          <div class="observe-card" style="padding:16px 18px;margin-bottom:12px">
+            <div class="observe-meta"><span class="chip coral">进行中</span><span class="chip plain" id="minutesDuration">00:00</span><span class="tiny muted" id="minutesCounts"></span></div>
+            <div class="observe-summary" id="minutesActiveTitle" style="font-size:19px;margin-bottom:6px">—</div>
+            <div class="small muted" id="minutesActivePreview">正在安静地听着…</div>
+          </div>
+          <div class="row" style="margin-bottom:12px">
+            <input class="input" id="minutesNoteInput" style="flex:1;min-width:200px" maxlength="250" placeholder="记一条要点，比如：周五前交方案 / 这里好精彩">
+            <button class="btn secondary" id="minutesNoteBtn">记下这条</button>
+            <button class="btn coral" id="minutesStopBtn">结束并整理小记</button>
+          </div>
+        </div>
+        <div id="minutesHistory" class="entry-list"><div class="empty">还没有小记。开会或陪看时点「开始记录」试试～</div></div>
+        <pre class="minutes-preview" id="minutesPreview" hidden></pre>
+      </div>
+    </section>
+
+    <!-- ============ 一起玩 ============ -->
+    <section class="page" id="page-play">
+      <div class="page-head">
+        <div><div class="eyebrow">PLAY TOGETHER · 鲸鲸玩伴</div><h1 class="page-title">和鲸鲸一起玩</h1><p class="page-desc">久坐了起来动一动，或者画个画考考她。每次玩完都能给小屋赚到小鱼干。</p></div>
+        <div class="head-actions"><span class="chip coral" id="playCoinsChip">🐟 小鱼干读取中…</span></div>
+      </div>
+      <div class="play-tabs" role="tablist">
+        <button class="play-tab active" data-play="exercise">一起动一动</button>
+        <button class="play-tab" data-play="draw">你画我猜</button>
+        <button class="play-tab" data-play="quiz">鲸鲸英语角</button>
+      </div>
+      <div class="play-pane active" id="play-exercise">
+        <div class="exercise-layout">
+          <div class="exercise-stage">
+            <div class="exercise-step" id="exStep">准备开始</div>
+            <img id="exPet" src="/web_assets/stretch.webp" alt="和鲸鲸一起拉伸">
+            <div class="exercise-ring" id="exTimer">00:00</div>
+          </div>
+          <div>
+            <div id="exPlanView">
+              <div class="section-kicker">PICK A ROUTINE</div>
+              <h2 class="exercise-title" style="margin-bottom:14px">选一套动作，鲸鲸带头做</h2>
+              <div id="exPlanList"><div class="empty">正在读动作计划…</div></div>
+              <p class="small muted" style="margin-top:14px">跟着做就好，动作不舒服随时停。开启声音的话，浏览器会用中文语音念鲸鲸的口令。</p>
+            </div>
+            <div id="exActiveView" hidden>
+              <div class="move-dots" id="exDots"></div>
+              <div class="section-kicker" id="exActivePlan"></div>
+              <h2 class="exercise-title" id="exMoveTitle">伸个大懒腰</h2>
+              <p class="exercise-cue" id="exMoveCue"></p>
+              <div class="row"><button class="btn" id="exPauseBtn">暂停</button><button class="btn secondary" id="exSkipBtn">跳过这个动作</button><button class="btn ghost" id="exQuitBtn">结束</button></div>
+              <div class="exercise-say" id="exSay"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="play-pane" id="play-draw">
+        <div class="game-grid">
+          <div>
+            <div class="draw-board"><canvas id="drawCanvas" width="640" height="512" aria-label="画板"></canvas>
+              <div class="draw-tools">
+                <button class="swatch active" data-color="#1d2b3a" style="background:#1d2b3a" aria-label="墨蓝画笔"></button>
+                <button class="swatch" data-color="#245b7a" style="background:#245b7a" aria-label="海蓝画笔"></button>
+                <button class="swatch" data-color="#e07a5f" style="background:#e07a5f" aria-label="珊瑚画笔"></button>
+                <button class="swatch" data-color="#d5a021" style="background:#d5a021" aria-label="暖黄画笔"></button>
+                <button class="swatch" data-color="#2f7d63" style="background:#2f7d63" aria-label="草绿画笔"></button>
+                <button class="swatch eraser" data-color="eraser" aria-label="橡皮擦">擦</button>
+                <input class="range" id="drawSize" type="range" min="3" max="28" value="9" aria-label="画笔粗细">
+                <button class="btn sm secondary" id="drawClearBtn">清空重画</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="section-kicker">DRAW & GUESS</div>
+            <h2 class="exercise-title" style="font-size:26px">你画，鲸鲸猜</h2>
+            <p class="small muted" style="margin-bottom:14px">别写字、别画答案的文字哦～用简笔画考考她。画作只在内存里发给她当时的视觉模型辨认，不保存到相册/磁盘。</p>
+            <div class="row" style="margin-bottom:12px"><button class="btn" id="drawStartBtn">换一道题</button><button class="btn secondary" id="drawHintBtn" disabled>给点提示</button></div>
+            <div class="observe-card" id="drawClueBox" style="padding:16px 18px"><div class="observe-meta"><span class="chip coral">题目线索</span></div><div class="observe-summary" id="drawClue" style="font-size:18px;margin:0">点“换一道题”，鲸鲸就出题啦。</div></div>
+            <div class="row" style="margin-top:14px"><button class="btn coral" id="drawGuessBtn" disabled>让鲸鲸猜猜看</button><span class="small muted" id="drawStatus"></span></div>
+            <div class="guess-box" id="drawResult">画好了就让她猜。猜中会奖励 2 条小鱼干～</div>
+          </div>
+        </div>
+      </div>
+      <div class="play-pane" id="play-quiz">
+        <div class="panel quiz-card">
+          <div class="section-kicker">WHALE ENGLISH CORNER</div>
+          <div id="quizStartView">
+            <h2 class="exercise-title" style="font-size:26px">鲸鲸英语角</h2>
+            <p class="small muted" style="margin-bottom:16px">看中文释义和字母提示，拼出英文单词。答对一题奖励 1 条小鱼干，一共 5 题。</p>
+            <button class="btn" id="quizStartBtn">开始小测验</button>
+          </div>
+          <div id="quizPlayView" hidden>
+            <div class="row between"><span class="chip" id="quizProgressChip">第 1 / 5 题</span><span class="chip coral" id="quizScoreChip">答对 0 题</span></div>
+            <div class="progress-bar"><i id="quizProgressBar" style="width:0%"></i></div>
+            <div class="small muted">中文释义</div>
+            <div class="quiz-meaning" id="quizMeaning">—</div>
+            <div class="quiz-hint" id="quizHint"></div>
+            <div class="row"><input class="input" id="quizAnswerInput" style="flex:1;min-width:180px" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="输入英文单词"><button class="btn" id="quizSubmitBtn">交卷</button></div>
+            <div class="guess-box" id="quizFeedback">想好了就输入答案吧～</div>
+          </div>
+          <div id="quizDoneView" hidden>
+            <h2 class="exercise-title" style="font-size:28px">测验完成啦！</h2>
+            <div class="quiz-meaning" id="quizFinalScore">2 / 5</div>
+            <p class="small muted" style="margin-bottom:14px" id="quizFinalRemark">鲸鲸给你鼓掌～</p>
+            <button class="btn" id="quizAgainBtn">再来一轮</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 日记周报 ============ -->
+    <section class="page" id="page-diary">
+      <div class="page-head">
+        <div><div class="eyebrow">WHALE DIARY · 只属于你和鲸鲸</div><h1 class="page-title">鲸鲸的日记本</h1><p class="page-desc">她把你不在意的日常，都写成了第一人称的小日记。每周还会整理成一份小报，和一篇她自己的反思。</p></div>
+        <div class="head-actions"><button class="btn secondary" id="diaryWriteBtn">写今天的日记</button></div>
+      </div>
+      <div class="play-tabs" role="tablist">
+        <button class="play-tab active" data-diary="log">日记本</button>
+        <button class="play-tab" data-diary="weekly">本周小报</button>
+        <button class="play-tab" data-diary="growth">成长与约定</button>
+      </div>
+      <div id="diary-log">
+        <div class="diary-layout">
+          <article class="diary-paper" id="diaryPaper">
+            <div class="diary-date" id="diaryDate">—</div>
+            <div class="diary-title" id="diaryTitle">正在翻开日记本…</div>
+            <div class="diary-body" id="diaryBody"><p class="muted">鲸鲸正在找她的日记本。</p></div>
+          </article>
+          <div>
+            <div class="section-head"><div><div class="section-kicker">MEMORIES</div><h2 class="section-title" style="font-size:21px">最近的日子</h2></div></div>
+            <div class="entry-list" id="diaryEntries"><div class="empty">还没有日记。</div></div>
+            <div class="panel" style="margin-top:18px">
+              <label class="field" style="margin-bottom:8px"><span>翻翻她的回忆</span><input class="input" id="diaryRecallInput" placeholder="比如：写代码 / 模型训练 / 小鱼干"></label>
+              <button class="btn sm secondary" id="diaryRecallBtn">搜一搜</button>
+              <div id="diaryRecallResult" style="margin-top:10px"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="diary-weekly" hidden>
+        <div class="row" style="margin-bottom:16px"><button class="btn" id="weeklyBtn">生成本周小报</button><button class="btn secondary" id="reflectBtn">让鲸鲸写一篇周反思</button><span class="small muted" id="weeklyStatus"></span></div>
+        <div class="weekly-paper" id="weeklyPaper"><p class="empty">点「生成本周小报」，鲸鲸就把这七天的日记和成长整理成一份小报。</p></div>
+        <div id="reflectionBox" style="margin-top:20px"></div>
+      </div>
+      <div id="diary-growth" hidden>
+        <div class="overview-grid">
+          <div>
+            <div class="section-head"><div><div class="section-kicker">PROMISES</div><h2 class="section-title" style="font-size:22px">她记住的约定</h2></div><span class="tiny muted">会进长期记忆，影响以后回复</span></div>
+            <div class="panel">
+              <div id="growthPrefs"><div class="empty">还没有约定，告诉鲸鲸“以后别……”或“我喜欢……”吧。</div></div>
+              <hr class="divider" style="margin:16px 0">
+              <div class="row"><input class="input" id="growthPrefInput" style="flex:1;min-width:200px" maxlength="140" placeholder="例如：以后别在我专注写代码时插话"><button class="btn" id="growthPrefAddBtn">让她记住</button></div>
+              <p class="tiny muted" style="margin-top:8px">也可以直接对鲸鲸说“以后别……”“我喜欢……”，她会从对话里自己记下来。</p>
+            </div>
+            <div class="section-head" style="margin-top:26px"><div><div class="section-kicker">REFLECTIONS</div><h2 class="section-title" style="font-size:22px">她的反思</h2></div></div>
+            <div class="panel" id="growthReflections"><div class="empty">还没有反思，去周报页让她写一篇吧。</div></div>
+          </div>
+          <div>
+            <div class="section-head"><div><div class="section-kicker">LEARNED SKILLS</div><h2 class="section-title" style="font-size:22px">她学会的本领</h2></div></div>
+            <div class="panel" id="growthSkills"><div class="empty">还没有技能卡。她守到任务成功完成、或你教她一个流程后，会记在这里。</div></div>
+            <div class="panel" style="margin-top:18px">
+              <label class="field"><span>教她一个小流程（无训练经验蒸馏）</span><input class="input" id="skillTitleInput" placeholder="技能名称，如：如何导出 LoRA"></label>
+              <label class="field"><span>步骤（一行一步）</span><textarea class="input" id="skillStepsInput" rows="3" placeholder="先检查配置&#10;再运行导出任务&#10;最后检查输出目录"></textarea></label>
+              <button class="btn sm" id="skillAddBtn">教给鲸鲸</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 鲸鲸小屋 ============ -->
+    <section class="page" id="page-room">
+      <div class="page-head">
+        <div><div class="eyebrow">WHALE'S COZY ROOM · 鲸鲸的小屋</div><h1 class="page-title">鲸鲸的小屋</h1><p class="page-desc">这是她自己的小房间，窗外会跟着现实的天气和昼夜变化。陪她玩、完成任务，就能赚小鱼干给她添置小家具。</p></div>
+        <div class="head-actions"><span class="chip coral" id="roomCoinsChip">🐟 —</span><span class="chip" id="roomLevelChip">Lv.1</span></div>
+      </div>
+      <div class="room-layout">
+        <div>
+          <div class="room-scene" id="roomScene">
+            <div class="room-wall-stripe"></div>
+            <div class="room-window"><div class="window-rain"></div><div class="room-window-moon"></div><i class="window-star" style="left:20%;top:22%"></i><i class="window-star" style="left:32%;top:36%"></i><i class="window-star" style="left:68%;top:54%"></i></div>
+            <div class="fairy-lights" id="fairyLights"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="room-bed"></div>
+            <div class="plush-whale"></div>
+            <div class="room-desk"></div>
+            <div class="lamp"></div>
+            <div class="tea-set"><span class="tea-steam">~</span><span class="tea-cup"></span><span class="tea-cup small"></span></div>
+            <div class="shelf"><span class="book b1"></span><span class="book b2"></span><span class="book b3"></span><div class="record-player"></div></div>
+            <div class="shell-plant"></div>
+            <div class="rain-curtain-deco"></div>
+            <div class="room-cat-cushion"></div>
+            <div class="room-floor-rug"></div>
+            <div class="treasure-chest"></div>
+            <img class="room-pet" id="roomPet" src="/web_assets/giggle.webp" alt="鲸鲸在小屋里">
+            <div class="room-badge" id="roomBadge"><b>鲸鲸的小屋</b><span id="roomBadgeText">正在收拾房间…</span></div>
+          </div>
+          <div class="room-actions">
+            <button class="btn" id="roomPetBtn">摸摸头</button>
+            <button class="btn secondary" id="roomFeedBtn">投喂小鱼干 <span class="tiny">(-2)</span></button>
+            <button class="btn secondary" id="roomCheckinBtn">每日签到 <span class="tiny">(+5)</span></button>
+          </div>
+          <div class="room-say" id="roomSay"></div>
+          <div class="row small muted" style="margin-top:8px"><span>心情</span><div class="progress-bar" style="flex:1;margin:0;max-width:220px"><i id="roomMoodBar" style="width:70%"></i></div><span id="roomMoodText">—</span><span style="margin-left:12px">亲密度</span><b id="roomAffinity">—</b></div>
+          <div class="row small muted" style="margin-top:8px"><span>成长经验</span><div class="progress-bar" style="flex:1;margin:0;max-width:220px"><i id="roomExpBar" style="width:0%"></i></div><span id="roomExpText">—</span></div>
+        </div>
+        <div class="room-side">
+          <div class="panel">
+            <div class="section-head"><div><div class="section-kicker">DECOR</div><h2 class="section-title" style="font-size:22px">添置小家具</h2></div><span class="tiny muted">已拥有可一键摆放 / 收起</span></div>
+            <div class="room-shop" id="roomShop"><div class="empty">正在整理商店…</div></div>
+          </div>
+          <div class="panel" style="margin-top:18px">
+            <div class="section-kicker">ROOM LOG</div>
+            <h2 class="section-title" style="font-size:20px;margin-bottom:6px">小屋里的动静</h2>
+            <div id="roomRecent"><div class="empty">还没有记录。</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 创作工坊 ============ -->
+    <section class="page" id="page-studio">
+      <div class="page-head">
+        <div><div class="eyebrow">WHALE STUDIO · 创作工坊</div><h1 class="page-title">鲸鲸创作工坊</h1><p class="page-desc">用她真实的 3D 帧和今天的小日记，做出只属于你们的贴纸、小漫画和电台。不调用生图模型，不耗积分。</p></div>
+        <div class="head-actions"><span class="chip plain" id="studioTracksChip">素材读取中…</span></div>
+      </div>
+      <div class="studio-grid">
+        <div class="stack">
+          <div class="panel">
+            <div class="section-kicker">STICKERS</div>
+            <h2 class="section-title" style="font-size:23px">鲸鲸表情包</h2>
+            <p class="small muted">挑几个想要的梗，或者一键生成全套（静态 PNG + 动态 GIF）。做好的表情包可以直接保存发微信/QQ。</p>
+            <div class="sticker-themes" id="stickerThemes"></div>
+            <div class="row"><button class="btn" id="stickersAllBtn">一键生成全套表情包</button><button class="btn secondary" id="stickersPickBtn">生成选中的</button><span class="small muted" id="stickersStatus"></span></div>
+            <div class="gallery" id="stickersGallery"></div>
+          </div>
+          <div class="panel">
+            <div class="section-kicker">LITTLE COMIC</div>
+            <h2 class="section-title" style="font-size:23px">《鲸鲸的一天》四格小漫画</h2>
+            <p class="small muted">把今天的日记、任务和心情画成四格小漫画，可以下载收藏或发给朋友。</p>
+            <div class="row" style="margin-top:12px"><button class="btn" id="comicBtn">生成今日小漫画</button><span class="small muted" id="comicStatus"></span></div>
+            <div id="comicPreview"></div>
+          </div>
+        </div>
+        <div class="stack">
+          <div class="panel">
+            <div class="section-kicker">WHALE RADIO</div>
+            <h2 class="section-title" style="font-size:23px">鲸鲸电台</h2>
+            <p class="small muted">让鲸鲸用她软软的声音给你录一段小电台：日常陪伴、早安打气，或者哄你睡觉的晚安电台。</p>
+            <div class="row" style="margin-top:12px">
+              <select class="input" id="radioKind" style="width:auto"><option value="daily">鲸鲸日常电台</option><option value="morning">早安打气电台</option><option value="night">晚安哄睡电台</option></select>
+              <button class="btn" id="radioBtn">录一期电台</button><span class="small muted" id="radioStatus"></span>
+            </div>
+            <div id="radioResult"></div>
+          </div>
+          <div class="panel">
+            <div class="section-kicker">OBS OVERLAY · 虚拟主播挂件</div>
+            <h2 class="section-title" style="font-size:23px">直播 / 录屏挂件</h2>
+            <p class="small muted" style="margin-bottom:10px">在 OBS 里添加「浏览器源」，粘贴下面的地址（建议 500×560，透明背景）。鲸鲸会跟着 DSH 的工作状态切换动作和实时气泡；也可以把浅色背景当作直播角标。</p>
+            <div class="overlay-url"><span id="overlayUrlText">http://127.0.0.1:8793/hub/overlay.html?preview=1</span><button class="btn sm secondary" id="overlayCopyBtn">复制</button></div>
+            <div class="row" style="margin-top:10px"><button class="btn sm secondary" id="overlayPreviewBtn">预览挂件</button><span class="small muted" id="overlayStatus"></span></div>
+            <div id="overlayPreview" style="margin-top:14px"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 口袋鲸鲸 ============ -->
+    <section class="page" id="page-pocket">
+      <div class="page-head">
+        <div><div class="eyebrow">POCKET WHALE · 自建 HTTPS 中转</div><h1 class="page-title">口袋鲸鲸</h1><p class="page-desc">带她出门：手机装上「口袋鲸鲸」，在外面也能和她聊天、看她的近况、让她进入睡前模式、看看家里和看家小报告。</p></div>
+        <div class="head-actions"><span class="chip" id="pocketConnChip">读取中…</span></div>
+      </div>
+      <div class="pair-layout">
+        <div>
+          <div class="panel">
+            <div class="section-kicker">PAIR YOUR PHONE</div>
+            <h2 class="section-title" style="font-size:23px">把鲸鲸装进口袋</h2>
+            <p class="small muted">安卓手机推荐下载下面的「口袋鲸鲸」App：填一次配对码就永久记在这台手机上，以后打开自动连接；想解除，在 App 右上角「设置 → 移除本机配对记录」里操作就好。也可以直接用手机浏览器打开配对链接。</p>
+            <div class="pair-link"><div class="label">手机配对链接（只给主人自己的手机）</div><code id="pocketPairLink">读取中…</code><div class="row" style="margin-top:10px"><button class="btn sm secondary" id="pocketCopyLinkBtn" style="background:transparent;color:#fffaf0;border-color:rgba(255,250,240,0.4)">复制链接</button><button class="btn sm secondary" id="pocketOpenLinkBtn" style="background:transparent;color:#fffaf0;border-color:rgba(255,250,240,0.4)">在浏览器打开</button></div></div>
+            <div class="small muted" style="margin-bottom:2px">或者在手机的「口袋鲸鲸」里手动输入配对码：</div>
+            <div class="pair-code" id="pocketCode">—</div>
+            <div class="row"><button class="btn sm" id="pocketCopyCodeBtn">复制配对码</button><button class="btn sm secondary" id="pocketResetBtn">重置配对码（旧手机立即失效）</button></div>
+            <div class="apk-card" id="pocketApkCard" hidden>
+              <div>
+                <div class="section-kicker">ANDROID APP</div>
+                <b>口袋鲸鲸安卓 App</b>
+                <div class="small muted">填一次配对码就记住，打开自动连接；只在 App 的「设置」里能移除本机配对。</div>
+              </div>
+              <div class="row apk-actions">
+                <a class="btn" id="pocketApkDownloadBtn" href="#" download>下载安卓 App（APK）</a>
+                <button class="btn ghost sm" id="pocketCopyApkBtn">复制下载链接</button>
+              </div>
+              <div class="small muted">v1.0.1 · 约 74 KB · 安卓手机下载后点开安装（首次需允许浏览器安装未知应用）</div>
+            </div>
+            <hr class="divider">
+            <div class="row between"><div><b>手机远程连接</b><div class="small muted" id="pocketStatusLine">读取状态中…</div></div><button class="switch" id="pocketSwitch" aria-label="远程访问开关"></button></div>
+          </div>
+          <div class="notice" style="margin-top:18px">🔐 配对码相当于你家鲸鲸的钥匙，请不要发到公开群里。家里这台电脑只主动连自建 HTTPS 中转，不在路由器开任何端口；手机只能访问白名单里的口袋接口，看不到密码、Cookie、模型密钥或电脑里的任意文件。中转不保存聊天记录，配对码与家端密钥也不会出现在链接参数日志里。</div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="section-kicker">HOW IT WORKS</div>
+            <h2 class="section-title" style="font-size:22px;margin-bottom:12px">手机里能做什么</h2>
+            <ol class="steps">
+              <li><b>今天：</b>看她的当前模式、屏幕/感官近况、值班员与看家小报告，一键给她换模式。</li>
+              <li><b>聊聊：</b>随时给鲸鲸发消息，像在桌边一样和她说话。</li>
+              <li><b>玩伴：</b>在手机上画一笔让她猜、跟着她动一动、做英语角小测验，赚小鱼干。</li>
+              <li><b>小屋：</b>远程投喂、签到、买小家具，看看她的小屋心情。</li>
+              <li><b>日记：</b>翻她的日记、生成周报、让她写反思；还有创作工坊的小惊喜。</li>
+            </ol>
+            <div class="phone-mock" style="margin-top:20px"><img src="/web_assets/posters/wave_hello.png" alt="口袋鲸鲸"><div class="pm-title">今天，鲸鲸也在。</div><div class="pm-sub">口袋鲸鲸 · 自建 HTTPS 远程陪伴</div><div class="pm-btn">和鲸鲸说句话</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- ============ 她的动静 ============ -->
+    <section class="page" id="page-activity">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">WHALE ACTIVITY · 她的动静</div>
+          <h1 class="page-title">她做过什么，都摊开给你看。</h1>
+          <p class="page-desc">主动说的每一句话、冒过的泡、朗读过的文字、感官提醒，以及为什么这次没有出声，都会立刻记在这里。记录只保存在你这台电脑上。</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn secondary" id="activityRefreshBtn">刷新</button>
+          <button class="btn" id="activityLogCopyBtn">复制日志位置</button>
+        </div>
+      </div>
+
+      <div class="status-strip activity-now" id="activityNow" aria-live="polite">
+        <div class="status-item"><div class="status-k">此刻的模式</div><div class="status-v" id="actNowMode">—</div><div class="status-s" id="actNowModeSub">正在读她的状态…</div></div>
+        <div class="status-item"><div class="status-k">正在忙的事</div><div class="status-v" id="actNowBusy">—</div><div class="status-s" id="actNowBusySub"></div></div>
+        <div class="status-item"><div class="status-k">同桌鲸鲸（屏幕）</div><div class="status-v" id="actNowScreen">—</div><div class="status-s" id="actNowScreenSub"></div></div>
+        <div class="status-item"><div class="status-k">值班员 / 感官</div><div class="status-v" id="actNowWatch">—</div><div class="status-s" id="actNowWatchSub"></div></div>
+      </div>
+
+      <div class="activity-toolbar">
+        <div class="activity-tabs" role="tablist" aria-label="筛选她的动静">
+          <button class="activity-tab active" data-acat="notable" role="tab" aria-selected="true">主要动静</button>
+          <button class="activity-tab" data-acat="proactive" role="tab" aria-selected="false">她主动说的</button>
+          <button class="activity-tab" data-acat="chat" role="tab" aria-selected="false">聊天</button>
+          <button class="activity-tab" data-acat="event" role="tab" aria-selected="false">提醒事件</button>
+          <button class="activity-tab" data-acat="ambient" role="tab" aria-selected="false">小气泡与朗读</button>
+          <button class="activity-tab" data-acat="life" role="tab" aria-selected="false">生活与创作</button>
+        </div>
+        <label class="activity-search">
+          <span class="sr-only">搜索活动记录</span>
+          <input class="input" id="activitySearch" type="search" maxlength="80" placeholder="搜她说过的话、来源，如：屏幕、晚安">
+        </label>
+      </div>
+
+      <div class="activity-layout">
+        <div>
+          <div class="activity-sheet" id="activityFeed">
+            <div class="empty">正在翻开她的动静账本…</div>
+          </div>
+          <div class="activity-more"><button class="btn ghost" id="activityMoreBtn" hidden>加载更早的记录 →</button><span class="small muted" id="activityMoreHint"></span></div>
+        </div>
+        <aside class="activity-aside">
+          <div class="section-kicker">今天的小结</div>
+          <h2 class="section-title" style="font-size:22px;margin-bottom:10px">今天记下了 <span id="actTodayCount">0</span> 条小动静</h2>
+          <div class="activity-counts" id="activityCounts"><span class="small muted">正在数…</span></div>
+          <div class="activity-rule"></div>
+          <div class="small" id="activitySummaryText">主动说的话会同时进入聊天记录和她的回忆；小气泡和朗读只在后台留痕，不打扰你们的对话。没播报的提醒会写明原因，方便你查她为什么没出声。</div>
+          <div class="activity-logbox">
+            <div class="status-k">想自己翻日志？</div>
+            <div class="activity-logpath" id="activityLogPath">正在寻找日志位置…</div>
+            <div class="small muted">结构化记录保存在 <code>runtime/activity/activity.db</code>，每天还有一份可直接用记事本打开的文本日志；只留在本机，保留最近 45 天。账号密钥类字段不会写入。</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+  <script src="./app.js?v=20261220c" defer></script>
+</body>
+</html>

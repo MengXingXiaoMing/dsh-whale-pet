@@ -1,0 +1,117 @@
+{
+  "manifestVersion": 1,
+  "package": "dsh-whale-pet",
+  "homepage": "https://github.com/MengXingXiaoMing/dsh-whale-pet",
+  "support": {
+    "node": ">=20",
+    "python": ">=3.10 <3.14",
+    "dsh": ">=0.2.2-rc.3 <0.4.0-0",
+    "diskFreeMb": {
+      "core": 1800,
+      "voice": 800,
+      "assets": 1600
+    },
+    "ramWarnMb": 2048
+  },
+  "python": {
+    "indexUrl": "https://pypi.org/simple",
+    "onlyBinary": true,
+    "core": [
+      {
+        "name": "PyQt6",
+        "spec": ">=6.6,<7",
+        "why": "桌面鲸鲸窗口、托盘与语音播放",
+        "source": "https://pypi.org/project/PyQt6/",
+        "upstream": "https://www.riverbankcomputing.com/software/pyqt/"
+      },
+      {
+        "name": "Pillow",
+        "spec": ">=10,<13",
+        "why": "动画帧、表情包、小漫画与屏幕截图",
+        "source": "https://pypi.org/project/Pillow/",
+        "upstream": "https://github.com/python-pillow/Pillow"
+      },
+      {
+        "name": "requests",
+        "spec": ">=2.31,<3",
+        "why": "自建 HTTPS 中转与可选服务请求",
+        "source": "https://pypi.org/project/requests/",
+        "upstream": "https://github.com/psf/requests"
+      },
+      {
+        "name": "numpy",
+        "spec": ">=1.26,<3",
+        "why": "图像与听觉信号处理",
+        "source": "https://pypi.org/project/numpy/",
+        "upstream": "https://github.com/numpy/numpy"
+      },
+      {
+        "name": "PyYAML",
+        "spec": ">=6,<7",
+        "why": "读写配置与工具桥接",
+        "source": "https://pypi.org/project/PyYAML/",
+        "upstream": "https://github.com/yaml/pyyaml"
+      },
+      {
+        "name": "edge-tts",
+        "spec": ">=6.1,<8",
+        "why": "鲸鲸电台与中文语音合成",
+        "source": "https://pypi.org/project/edge-tts/",
+        "upstream": "https://github.com/rany2/edge-tts"
+      }
+    ],
+    "extras": {
+      "voice": [
+        {
+          "name": "faster-whisper",
+          "spec": ">=1.0,<2",
+          "why": "可选：把语音输入和房间环境声在本机转写成文字",
+          "source": "https://pypi.org/project/faster-whisper/",
+          "upstream": "https://github.com/SYSTRAN/faster-whisper"
+        },
+        {
+          "name": "onnxruntime",
+          "spec": ">=1.17,<2",
+          "why": "可选：本机语音活动检测运行时",
+          "source": "https://pypi.org/project/onnxruntime/",
+          "upstream": "https://github.com/microsoft/onnxruntime"
+        },
+        {
+          "name": "pypinyin",
+          "spec": ">=0.50,<1",
+          "why": "可选：唤醒词模糊匹配（没有时自动退回汉字匹配）",
+          "source": "https://pypi.org/project/pypinyin/",
+          "upstream": "https://github.com/mozillazg/python-pinyin"
+        }
+      ]
+    },
+    "optionalNotes": [
+      "语音输入/唤醒词额外需要 faster-whisper 模型权重（首次使用时由上游库从 Hugging Face 下载到用户目录，不随插件分发）。",
+      "本机 Whisper 模型权重来自上游 Hugging Face 仓库，链接：https://huggingface.co/Systran/faster-whisper-small 。下载前会先检查磁盘与 Python 版本；失败时不阻塞桌宠核心功能。",
+      "本插件不运行任何 npm 安装脚本，不使用管理员权限；Python 包只安装到用户数据目录里的独立虚拟环境，不修改系统 Python。"
+    ]
+  },
+  "githubDependencies": [
+    {
+      "id": "animation-pack",
+      "kind": "github_release",
+      "required": true,
+      "version": "1.0.0",
+      "repo": "https://github.com/MengXingXiaoMing/dsh-whale-pet",
+      "url": "https://github.com/MengXingXiaoMing/dsh-whale-pet/releases/download/v1.0.0/whale-assets-v1.0.0.tar.gz",
+      "sha256": "4a5c260188b596e1a6d2c9e4384ec69b3effc990e4f2045523b276e202c10e19",
+      "size": 533512267,
+      "archive": "tar.gz",
+      "extractTo": "assets",
+      "tracks": 69,
+      "frames": 7903,
+      "licence": "随插件分发的鲸鲸原创角色素材，仅用于运行本插件；详见仓库 assets/LICENSE.md",
+      "why": "69 条动画轨 / 7903 帧真实 3D 抽帧透明动画，供桌宠、表情包、小漫画、OBS 挂件使用"
+    }
+  ],
+  "cleanup": [
+    "Python 包全部来自官方 PyPI（只接受预编译 wheel，不执行源码构建脚本）；上游 GitHub 链接仅作来源说明与人工核查。",
+    "本插件自己的大体积动画素材来自本仓库 GitHub Release，必须校验大小与 SHA-256 后才解压；不执行压缩包中的任何脚本。",
+    "家里的 Home Assistant、机器狗、LlamaFactory、瓦力等属于可选本机集成；未安装或未配置时对应工具会如实报错，不会自动安装或改动它们。"
+  ]
+}

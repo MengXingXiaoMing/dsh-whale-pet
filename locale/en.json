@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Jingjing Whale Pet",
+    "description": "A 3D whale-maid desktop companion for DeepSeek Harness: animated pet with a local companion hub, mini-games, focus modes, diary and weekly reports, non-training growth notes, a creator studio, a virtual room and an optional mobile PWA. First run checks requirements before installing dependencies in an isolated user folder, and updates keep your data.",
+    "detail": "docs/DETAIL.md"
+  }
+}

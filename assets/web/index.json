@@ -1,0 +1,301 @@
+{
+  "tracks": {
+    "idle_breathe": {
+      "id": "idle_breathe",
+      "webp": "idle_breathe.webp",
+      "poster": "posters/idle_breathe.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 457740
+    },
+    "happy": {
+      "id": "happy",
+      "webp": "happy.webp",
+      "poster": "posters/happy.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 348026
+    },
+    "excited": {
+      "id": "excited",
+      "webp": "excited.webp",
+      "poster": "posters/excited.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 349512
+    },
+    "love": {
+      "id": "love",
+      "webp": "love.webp",
+      "poster": "posters/love.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 360030
+    },
+    "proud": {
+      "id": "proud",
+      "webp": "proud.webp",
+      "poster": "posters/proud.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 524616
+    },
+    "giggle": {
+      "id": "giggle",
+      "webp": "giggle.webp",
+      "poster": "posters/giggle.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 466850
+    },
+    "wave_hello": {
+      "id": "wave_hello",
+      "webp": "wave_hello.webp",
+      "poster": "posters/wave_hello.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 513850
+    },
+    "stretch": {
+      "id": "stretch",
+      "webp": "stretch.webp",
+      "poster": "posters/stretch.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 444506
+    },
+    "dance_spin": {
+      "id": "dance_spin",
+      "webp": "dance_spin.webp",
+      "poster": "posters/dance_spin.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 339866
+    },
+    "jump_high": {
+      "id": "jump_high",
+      "webp": "jump_high.webp",
+      "poster": "posters/jump_high.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 336804
+    },
+    "yawn": {
+      "id": "yawn",
+      "webp": "yawn.webp",
+      "poster": "posters/yawn.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 345734
+    },
+    "sleep_breathe": {
+      "id": "sleep_breathe",
+      "webp": "sleep_breathe.webp",
+      "poster": "posters/sleep_breathe.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 463740
+    },
+    "sleepy": {
+      "id": "sleepy",
+      "webp": "sleepy.webp",
+      "poster": "posters/sleepy.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 496586
+    },
+    "sing_song": {
+      "id": "sing_song",
+      "webp": "sing_song.webp",
+      "poster": "posters/sing_song.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 346382
+    },
+    "celebrate": {
+      "id": "celebrate",
+      "webp": "celebrate.webp",
+      "poster": "posters/celebrate.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 345188
+    },
+    "wink": {
+      "id": "wink",
+      "webp": "wink.webp",
+      "poster": "posters/wink.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 482810
+    },
+    "surprised": {
+      "id": "surprised",
+      "webp": "surprised.webp",
+      "poster": "posters/surprised.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 476122
+    },
+    "sad": {
+      "id": "sad",
+      "webp": "sad.webp",
+      "poster": "posters/sad.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 486284
+    },
+    "angry": {
+      "id": "angry",
+      "webp": "angry.webp",
+      "poster": "posters/angry.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 484736
+    },
+    "thinking": {
+      "id": "thinking",
+      "webp": "thinking.webp",
+      "poster": "posters/thinking.png",
+      "sourceFrames": 159,
+      "frames": 40,
+      "step": 4,
+      "fps": 6.0,
+      "loop": true,
+      "bytes": 608962
+    },
+    "working_type": {
+      "id": "working_type",
+      "webp": "working_type.webp",
+      "poster": "posters/working_type.png",
+      "sourceFrames": 154,
+      "frames": 39,
+      "step": 4,
+      "fps": 6.0,
+      "loop": true,
+      "bytes": 470660
+    },
+    "working_tool": {
+      "id": "working_tool",
+      "webp": "working_tool.webp",
+      "poster": "posters/working_tool.png",
+      "sourceFrames": 155,
+      "frames": 39,
+      "step": 4,
+      "fps": 6.0,
+      "loop": true,
+      "bytes": 467464
+    },
+    "working_browser": {
+      "id": "working_browser",
+      "webp": "working_browser.webp",
+      "poster": "posters/working_browser.png",
+      "sourceFrames": 151,
+      "frames": 38,
+      "step": 4,
+      "fps": 6.0,
+      "loop": true,
+      "bytes": 442282
+    },
+    "writing": {
+      "id": "writing",
+      "webp": "writing.webp",
+      "poster": "posters/writing.png",
+      "sourceFrames": 147,
+      "frames": 37,
+      "step": 4,
+      "fps": 6.0,
+      "loop": true,
+      "bytes": 429680
+    },
+    "error_curl": {
+      "id": "error_curl",
+      "webp": "error_curl.webp",
+      "poster": "posters/error_curl.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 334444
+    },
+    "nod_yes": {
+      "id": "nod_yes",
+      "webp": "nod_yes.webp",
+      "poster": "posters/nod_yes.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 341190
+    },
+    "bow_thanks": {
+      "id": "bow_thanks",
+      "webp": "bow_thanks.webp",
+      "poster": "posters/bow_thanks.png",
+      "sourceFrames": 120,
+      "frames": 40,
+      "step": 3,
+      "fps": 8.0,
+      "loop": true,
+      "bytes": 336562
+    }
+  }
+}

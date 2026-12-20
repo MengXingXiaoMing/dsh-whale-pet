@@ -1,0 +1,86 @@
+{
+  "name": "dsh-whale-pet",
+  "version": "1.0.8",
+  "description": "鲸鲸：DeepSeek Harness 里的 3D 蓝发鲸鱼女仆桌宠，会看会话状态换动画，带小书桌 Hub、玩伴、模式、日记周报、成长记录、创作工坊、小屋和可选的手机 PWA；首次运行先自检再隔离安装依赖，更新不丢数据。",
+  "license": "MIT",
+  "author": "MengXingXiaoMing",
+  "homepage": "https://github.com/MengXingXiaoMing/dsh-whale-pet#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MengXingXiaoMing/dsh-whale-pet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MengXingXiaoMing/dsh-whale-pet/issues"
+  },
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "desktop-pet",
+    "companion",
+    "whale",
+    "鲸鲸"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "pet_app.py",
+    "config.default.json",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "pet_core/**/*.py",
+    "bridge/**/*.py",
+    "tools/pet_chat_server.py",
+    "tools/pet_launcher.py",
+    "tools/pet_daemon.py",
+    "tools/sapi_tts_worker.py",
+    "tools/animation_studio.py",
+    "tools/asset_pipeline.py",
+    "tools/whale_setup.py",
+    "prompt/**",
+    "assets/manifest.json",
+    "assets/reference.png",
+    "assets/LICENSE.md",
+    "assets/ui/**",
+    "assets/voice/**",
+    "assets/web/**",
+    "assets/store/**",
+    "locale/**",
+    "docs/DETAIL.md",
+    "hub/**",
+    "pocket/**",
+    "remote/**",
+    "installer/**",
+    "skills/**"
+  ],
+  "dsh": {
+    "engines": {
+      "dsh": ">=0.2.2-rc.3 <0.4.0-0"
+    },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "doctor": "node installer/cli.mjs doctor --offline",
+    "status": "node installer/cli.mjs status",
+    "config-info": "node installer/cli.mjs config-info"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

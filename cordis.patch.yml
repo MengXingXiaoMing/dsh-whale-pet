@@ -1,0 +1,5 @@
+# dsh-whale-pet：向 DSH profile 插入鲸鲸 Host 插件行
+- insert:
+    - id: whale-pet
+      name: dsh-whale-pet
+      config: {}

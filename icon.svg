@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="鲸鲸 DeepSeek娘">
+  <defs>
+    <linearGradient id="hair" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FA6E8"/>
+      <stop offset="0.62" stop-color="#7A86D8"/>
+      <stop offset="1" stop-color="#5E6FC4"/>
+    </linearGradient>
+    <linearGradient id="eye" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3E4DA8"/>
+      <stop offset="1" stop-color="#6FA6FF"/>
+    </linearGradient>
+    <linearGradient id="skirt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B63B8"/>
+      <stop offset="1" stop-color="#2E3D78"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 圆角底板 -->
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="#F2F7FF"/>
+  <rect x="2" y="2" width="124" height="124" rx="28" fill="none" stroke="#182440" stroke-width="3" opacity="0.14"/>
+
+  <!-- 后发 -->
+  <path d="M20 70c0-31 18-51 44-51s45 20 45 51c0 16-5 29-12 38l-8-18-9 22H48l-9-22-8 18c-7-9-11-22-11-38z" fill="url(#hair)" stroke="#182440" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- 鲸鱼尾在身后右侧 -->
+  <path d="M103 92c8-8 12-16 12-25-5 2-10 7-13 13 0-7-3-13-8-17-1 7 1 14 5 20" fill="#7A86D8" stroke="#182440" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- 鲸鱼耳鳍 -->
+  <path d="M22 64c-9-4-14-2-17 3 6 2 10 5 13 10z" fill="#7A86D8" stroke="#182440" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M106 64c9-4 14-2 17 3-6 2-10 5-13 10z" fill="#7A86D8" stroke="#182440" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- 女仆发箍（白色蕾丝） -->
+  <path d="M30 43c4-13 15-22 34-22s30 9 34 22c-8-5-20-8-34-8s-26 3-34 8z" fill="#FFF7F0" stroke="#182440" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M37 40c2 4 6 6 10 7M49 34c2 4 6 6 10 6M64 31c2 4 5 6 8 6M79 34c-1 4-4 6-8 6M91 40c-2 4-5 6-9 7" fill="none" stroke="#B9C6E8" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- 呆毛 -->
+  <path d="M61 22c-2-9 3-15 11-16-3 5-2 10 4 14" fill="#7A86D8" stroke="#182440" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 脸 -->
+  <path d="M34 64c0-19 12-31 30-31s30 12 30 31c0 15-13 27-30 30-17-3-30-15-30-30z" fill="#FFF7F0" stroke="#182440" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- 刘海 -->
+  <path d="M32 63c1-23 14-36 32-36 12 0 21 4 27 12-9 2-15 7-18 14-4-6-10-9-17-9-2 8-8 14-16 17 1-7-2-12-8-14 3 5 3 10 0 16z" fill="url(#hair)" stroke="#182440" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- 眼睛 -->
+  <ellipse cx="48" cy="71" rx="10" ry="12" fill="#FFFFFF" stroke="#182440" stroke-width="3"/>
+  <ellipse cx="80" cy="71" rx="10" ry="12" fill="#FFFFFF" stroke="#182440" stroke-width="3"/>
+  <ellipse cx="49" cy="73" rx="7" ry="9.5" fill="url(#eye)"/>
+  <ellipse cx="81" cy="73" rx="7" ry="9.5" fill="url(#eye)"/>
+  <circle cx="46" cy="68" r="3" fill="#FFFFFF"/>
+  <circle cx="78" cy="68" r="3" fill="#FFFFFF"/>
+  <circle cx="52" cy="78" r="1.6" fill="#BFE6F5"/>
+  <circle cx="84" cy="78" r="1.6" fill="#BFE6F5"/>
+  <path d="M38 62c4-3 10-4 15-1M75 61c5-3 11-2 15 1" fill="none" stroke="#182440" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- 腮红 -->
+  <ellipse cx="35" cy="84" rx="5.5" ry="3" fill="#F7B5C8" opacity="0.85"/>
+  <ellipse cx="93" cy="84" rx="5.5" ry="3" fill="#F7B5C8" opacity="0.85"/>
+
+  <!-- 嘴 -->
+  <path d="M59 85c2 4 4 4 5 1 1 3 3 3 5-1" fill="none" stroke="#182440" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 领口与女仆裙 -->
+  <path d="M36 100c2-7 11-11 18-12l5 7 5-7c7 1 16 5 18 12l-3 15H39z" fill="#FFF7F0" stroke="#182440" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M57 95l6 6 6-6-3-4h-6z" fill="#4E62C8" stroke="#182440" stroke-width="2.6" stroke-linejoin="round"/>
+  <path d="M33 114c3-12 11-18 17-21l14 0c6 3 14 9 17 21z" fill="url(#skirt)" stroke="#182440" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M46 107c3 4 7 6 12 7M78 107c-3 4-7 6-12 7" fill="none" stroke="#FFF7F0" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+
+  <!-- 小鲸鱼围裙徽章 -->
+  <path d="M56 108c0-4 3-6 7-6s7 2 7 6c0 2-2 4-4 4h-6c-2 0-4-2-4-4z" fill="#BFE6F5" stroke="#182440" stroke-width="2.2"/>
+  <circle cx="60" cy="107" r="1" fill="#182440"/>
+</svg>
