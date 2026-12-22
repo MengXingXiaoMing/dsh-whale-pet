@@ -390,6 +390,7 @@ def build_pet_menu(
     proactive_enabled: bool = True,
     quiet_hours_enabled: bool = True,
     quiet_hours_text: str = "23:00–07:30",
+    dsh_voice_enabled: bool = True,
     actions: dict[str, Callable[[], None]],
     menu_factory: Callable[[QMenu | None], QMenu] | None = None,
 ) -> QMenu:
@@ -456,6 +457,7 @@ def build_pet_menu(
     rows_box.addWidget(_MenuRow(title="自动朗读", subtitle="已开启 · 点一下让她安静" if voice_enabled else "已关闭 · 点一下让她开口", icon="voice", bg="#FDECE8", fg="#B94B40", toggle=voice_enabled, on_click=_act("voice_toggle")))
     rows_box.addWidget(_MenuRow(title="主动交互", subtitle="已开启 · 会主动说话/冒泡提醒（睡前可关）" if proactive_enabled else "已关闭 · 不主动说话/冒泡，你找她照常回应", icon="chat", bg="#EAF6F1", fg="#246B59", toggle=proactive_enabled, on_click=_act("proactive")))
     rows_box.addWidget(_MenuRow(title="夜间自动安静", subtitle=f"已开启 · 每天 {quiet_hours_text} 自动不主动说话/冒泡" if quiet_hours_enabled else f"已关闭 · 点一下让 {quiet_hours_text} 自动安静", icon="moon", bg="#EAF0FA", fg="#3E5D9A", toggle=quiet_hours_enabled, on_click=_act("quiet_hours")))
+    rows_box.addWidget(_MenuRow(title="DSH 任务完成语音播报", subtitle="已开启 · 独立于自动朗读；仍遵守主动交互/夜间安静" if dsh_voice_enabled else "已关闭 · DSH 任务完成后只冒泡不朗读", icon="voice", bg="#EAF6F1", fg="#246B59", toggle=dsh_voice_enabled, on_click=_act("dsh_voice")))
     rows_box.addWidget(_MenuRow(title="调整声音 · 可爱调音台", subtitle="换声线、调音调语速、试听", icon="tune", bg="#F2E8F8", fg="#7D4A9E", on_click=_act("tune")))
 
     rows_box.addWidget(_SectionLabel("桌面小窝"))

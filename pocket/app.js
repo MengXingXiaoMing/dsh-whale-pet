@@ -153,7 +153,10 @@
 
   /* ================================================================== settings */
   function hideRemoveConfirm() { const box = $('#setRemoveConfirm'); if (box) box.hidden = true; const btn = $('#setRemoveBtn'); if (btn) btn.hidden = !getCode(); }
-  let proactiveEnabled = false, proactiveSwitching = false, quietHoursEnabled = true, quietNow = false, quietWindow = '23:00–07:30';
+  let proactiveEnabled = false, proactiveSwitching = false, quietHoursEnabled = true, quietNow = false, quietWindow = '23:00–07:30', dshVoiceEnabled = true;
+  function applyTaskVoiceState(st) {
+    if (st && typeof st === 'object' && typeof st.dshVoiceEnabled === 'boolean') dshVoiceEnabled = !!st.dshVoiceEnabled;
+  }
   function applyProactiveState(st) {
     if (!st || typeof st !== 'object') return;
     if (typeof st.enabled === 'boolean') proactiveEnabled = !!st.enabled;
@@ -180,6 +183,16 @@
     if (qhint) qhint.textContent = quietHoursEnabled
       ? `已开启 · 每天 ${quietWindow} 自动不主动说话/冒泡；你直接找她仍会回应。`
       : '已关闭 · 夜间也会按主动交互总开关执行。';
+    const dshSw = $('#setDshVoiceSwitch');
+    if (dshSw) { dshSw.classList.toggle('on', dshVoiceEnabled); dshSw.setAttribute('aria-checked', dshVoiceEnabled ? 'true' : 'false'); dshSw.disabled = proactiveSwitching; }
+    const dshHint = $('#setDshVoiceHint');
+    if (dshHint) dshHint.textContent = !dshVoiceEnabled
+      ? '已关闭 · DSH 任务完成后只冒泡提示，不播报语音。'
+      : !proactiveEnabled
+        ? '已开启 · 但主动交互总开关现在关着，暂时不会出声；打开上面的主动交互后生效。'
+        : quietNow
+          ? `已开启 · 现在是夜间自动安静时段（${quietWindow}），安静结束后的任务完成会语音播报。`
+          : '已开启 · DSH 任务完成后会用语音播报（独立于自动朗读，仍遵守主动交互/夜间安静）。';
   }
   async function loadProactiveState() {
     if (!getCode() || !connectedOnce) return;
@@ -187,6 +200,10 @@
       const st = await call('/api/pocket/proactive', 'GET', {}, { timeout: 15000 });
       if (st && typeof st.enabled === 'boolean') { applyProactiveState(st); renderProactiveUi(); }
     } catch { /* 网络不稳时保留上次状态，不打断设置面板 */ }
+    try {
+      const tv = await call('/api/pocket/task-voice', 'GET', {}, { timeout: 15000 });
+      applyTaskVoiceState(tv); renderProactiveUi();
+    } catch { /* 网络不稳时保留上次状态 */ }
   }
   function renderSettings() {
     const has = getCode().length === 24;
@@ -253,6 +270,21 @@
     } catch (e) { handleErr(e); }
     finally { proactiveSwitching = false; renderProactiveUi(); }
   });
+  $('#setDshVoiceSwitch')?.addEventListener('click', async () => {
+    if (proactiveSwitching || !getCode()) return;
+    const next = !dshVoiceEnabled;
+    proactiveSwitching = true; renderProactiveUi();
+    try {
+      const st = await call('/api/pocket/task-voice', 'POST', { enabled: next }, { timeout: 18000 });
+      applyTaskVoiceState(st && typeof st === 'object' ? st : { dshVoiceEnabled: next });
+      if (overview) overview.taskVoice = Object.assign({}, overview.taskVoice || {}, st || { dshVoiceEnabled: dshVoiceEnabled });
+      toast(!dshVoiceEnabled ? 'DSH 任务完成语音播报已关闭：以后只冒泡不朗读～'
+        : !proactiveEnabled ? 'DSH 任务播报已开启；但主动交互总开关现在关着，暂时不会出声，把它打开就会生效～'
+        : quietNow ? `DSH 任务播报已开启；现在夜间自动安静中，${quietWindow} 后会恢复～`
+        : 'DSH 任务完成语音播报已开启：任务结束后我会用语音告诉你～');
+    } catch (e) { handleErr(e); }
+    finally { proactiveSwitching = false; renderProactiveUi(); }
+  });
 
   /* ================================================================== views */
   let currentView = 'today';
@@ -294,7 +326,9 @@
     }
   }
   function renderOverview(ov) {
-    if (ov && ov.proactive && typeof ov.proactive.enabled === 'boolean') { applyProactiveState(ov.proactive); renderProactiveUi(); }
+    if (ov && ov.proactive && typeof ov.proactive.enabled === 'boolean') {
+      applyProactiveState(ov.proactive); applyTaskVoiceState(ov.taskVoice); renderProactiveUi();
+    } else if (ov && ov.taskVoice) { applyTaskVoiceState(ov.taskVoice); renderProactiveUi(); }
     const h = ov.host || {}, m = ov.mode || {}, wm = ov.watchman || {}, sc = ov.screen || {}, lg = ov.login || {}, rm = ov.room || {}, en = ov.environment || {}, d = (ov.diary || {}).latest || {};
     const hr = new Date().getHours(); const greet = hr < 6 ? '夜深了，鲸鲸还醒着。' : (hr < 11 ? '早上好，今天也一起加油。' : (hr < 14 ? '中午好，记得好好吃饭。' : (hr < 18 ? '下午好，要不要起来动一动？' : '晚上好，辛苦一天啦。')));
     $('#todayGreeting').textContent = greet; $('#todaySub').textContent = `${d.date || '今天'} · ${m.label || '日常'}模式 · 她在电脑那边${h.sessionActive ? '正忙着陪你' : '安静呆着'}`;

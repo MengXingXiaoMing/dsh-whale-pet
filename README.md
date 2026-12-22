@@ -5,7 +5,7 @@
 [![DeepSeek Harness plugin](https://img.shields.io/badge/DSH%20plugin-0.2.2--rc.3%20~%200.3.x-245b7a)](https://github.com/MengXingXiaoMing/dsh-whale-pet/releases)
 ![license](https://img.shields.io/badge/license-MIT-5b8c7b)
 
-**当前版本：1.0.9** · 已验证宿主：DSH **0.3.0-rc.4**（`engines.dsh: >=0.2.2-rc.3 <0.4.0-0`）· Node.js ≥ 20 · Python 3.10–3.13
+**当前版本：1.1.0** · 已验证宿主：DSH **0.3.0-rc.4**（`engines.dsh: >=0.2.2-rc.3 <0.4.0-0`）· Node.js ≥ 20 · Python 3.10–3.13
 
 ![鲸鲸 icon](assets/store/icon-512.png)
 
@@ -20,7 +20,7 @@ dsh plugin add dsh-whale-pet
 ```
 
 > 刚发布的版本如果市场/npm 暂时取不到最新版，可直接从 GitHub Release 安装：
-> `dsh plugin add https://github.com/MengXingXiaoMing/dsh-whale-pet/releases/download/v1.0.9/dsh-whale-pet-1.0.9.tgz`
+> `dsh plugin add https://github.com/MengXingXiaoMing/dsh-whale-pet/releases/download/v1.1.0/dsh-whale-pet-1.1.0.tgz`
 
 **方式二：从 GitHub Release 的预构建包安装**（不需要本地编译，也没有 npm 依赖）
 
@@ -66,6 +66,7 @@ node installer/cli.mjs config-info # 查看所有依赖来源链接
 - 📱 **口袋鲸鲸 PWA**：手机浏览器可安装到主屏幕；**配对码填一次就记在这台手机上，下次打开自动连接**（断网/电脑离线时自动重试），不再使用时到页面右上角「⚙ 设置 → 移除本机配对记录」里清除即可，家里电脑的配对不受影响。远程中转默认关闭，需要你自己部署 HTTPS 中转（仓库带 `remote/pocket_relay.mjs`，部署步骤见 [`remote/README.md`](remote/README.md)）。
 - 🖥️ **屏幕共视 / 语音聊天 / 眼睛耳朵**：默认关闭，可在小书桌或配置里自行开启；屏幕共视遇到登录/支付/密码窗口自动跳过、不存截图原图。
 - 🌙 **主动交互总开关 + 夜间自动安静**：睡前可在桌宠/托盘右键、小书桌「今天」或手机「口袋鲸鲸 → 设置 → 睡前安静」关闭主动说话/冒泡（值班员、模式/计时器、感官搭话全部静音）；你直接找她仍会正常回应，开关跨重启记住。还有独立的「夜间自动安静」（默认 23:00–07:30）：总开关开着到点也会自动静音、到点自动恢复，不用每天记着关。
+- 🔔 **DSH 任务完成语音播报（可开关）**：主 DSH 会话里的任务跑完（默认耗时 ≥12 秒）后，鲸鲸会用语音说一句，例如“刚才那个任务忙了 1 分 20 秒，已经完成啦～”。这是独立于「自动朗读」的开关：开启时即使自动朗读关着也会朗读这一条，关闭时只冒泡不朗读；仍遵守「主动交互」总开关和「夜间自动安静」。可在小书桌「今天」卡片、桌宠/托盘右键或手机「口袋鲸鲸 → 设置 → 睡前安静 · 提醒与声音」单独开关，状态跨重启记住。
 - 🎙️ **语音输入 / 常驻唤醒「欧鲸鲸」**：说「欧鲸鲸」即可唤醒并多轮对话；转写自动补逗号、问号和句号；说话后多等一会儿再转文字，允许思考停顿（停在“然后/因为…”会自动接着听并合并成一句）；她提问或以问句结尾等你回复时都会自动继续开麦，给 60 秒思考时间，只有你真正开口并说完才转成回答，一直没说话就安静回到待命。
 
 ## 依赖与来源（自检式安装）

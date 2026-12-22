@@ -58,6 +58,7 @@ from pet_core.voice_ui import VoiceTunePanel
 from pet_core.dog_ui import DogVisionPanel
 from pet_core.menu_ui import build_pet_menu
 from pet_core.proactive import is_proactive_enabled, is_proactive_allowed, proactive_state, set_proactive_enabled, set_quiet_hours
+from pet_core.task_voice import get_task_voice_state, is_dsh_task_voice_enabled, set_dsh_task_voice_enabled
 
 log = logging.getLogger("whale_pet")
 
@@ -332,6 +333,10 @@ class PetWindow(QWidget):
                 self._sync_proactive_gate()
             except Exception:
                 log.debug("sync proactive gate failed", exc_info=True)
+            try:
+                self._sync_task_voice_menu_labels()
+            except Exception:
+                log.debug("sync task voice labels failed", exc_info=True)
             try:
                 if not self._snapshot_path and self._chat_panel is not None:
                     w = self._wake_service()
@@ -810,6 +815,7 @@ class PetWindow(QWidget):
             "eyes": self._toggle_eyes,
             "proactive": self._toggle_proactive,
             "quiet_hours": self._toggle_proactive_quiet_hours,
+            "dsh_voice": self._toggle_dsh_task_voice,
             "studio": lambda: self._open_studio(studio_url),
             "assets": lambda: self._open_external_async("file", self.base_dir / "assets"),
             "state": self._show_status_dialog,
@@ -834,6 +840,7 @@ class PetWindow(QWidget):
             proactive_enabled=self._proactive_enabled(),
             quiet_hours_enabled=quiet_enabled,
             quiet_hours_text=quiet_text,
+            dsh_voice_enabled=self._dsh_task_voice_enabled(),
             actions=actions,
         )
 
@@ -1082,6 +1089,82 @@ class PetWindow(QWidget):
         except Exception:
             qh = {}
         self._set_proactive_quiet_hours(not bool(qh.get("enabled", True)), announce=True, source="local")
+
+    # ----------------------------------------------- DSH task completion voice switch
+    def _task_voice_state(self, *, fresh: bool = False) -> dict:
+        """DSH 任务完成语音开关状态（runtime/task_voice_config.json，按 mtime 缓存）。"""
+        path = self.runtime_dir / "task_voice_config.json"
+        try:
+            st = path.stat()
+            key = (st.st_mtime_ns, st.st_size)
+        except OSError:
+            key = None
+        cache = getattr(self, "_task_voice_gate_cache", None)
+        if not fresh and isinstance(cache, tuple) and len(cache) == 2 and cache[0] == key:
+            return dict(cache[1])
+        try:
+            state = get_task_voice_state(self.base_dir, self.config)
+        except Exception:
+            state = {"ok": True, "dshVoiceEnabled": True, "updatedAt": None, "updatedBy": "", "source": "config"}
+        self._task_voice_gate_cache = (key, state)
+        return dict(state)
+
+    def _dsh_task_voice_enabled(self) -> bool:
+        return bool(self._task_voice_state().get("dshVoiceEnabled", True))
+
+    def _sync_task_voice_menu_labels(self) -> None:
+        enabled = self._dsh_task_voice_enabled()
+        action = getattr(self, "_tray_dsh_voice_action", None)
+        if action is not None:
+            try:
+                action.setChecked(enabled)
+                action.setText("DSH 任务完成语音播报：已开启（独立于自动朗读）" if enabled else "DSH 任务完成语音播报：已关闭")
+            except Exception:
+                pass
+
+    def _set_dsh_task_voice_enabled(self, enabled: bool, *, announce: bool = True, source: str = "local") -> bool:
+        try:
+            st = set_dsh_task_voice_enabled(self.base_dir, bool(enabled), source=source, config=self.config)
+        except Exception:
+            log.exception("save DSH task voice switch failed")
+            return False
+        self._task_voice_gate_cache = None
+        self._sync_task_voice_menu_labels()
+        try:
+            self._log_activity(
+                "settings", "toggle",
+                ("开启" if enabled else "关闭") + "DSH 任务完成语音播报",
+                "DSH 任务完成后用语音说一句（独立于自动朗读；仍遵守主动交互总开关和夜间自动安静）" if enabled else "DSH 任务完成后只冒泡提示，不播报语音",
+                status="ok", visibility="user", source=source,
+            )
+        except Exception:
+            pass
+        log.info("DSH task completion voice -> %s (source=%s)", bool(enabled), source)
+        if announce and not getattr(self, "_closing", False) and not getattr(self, "_snapshot_path", None):
+            try:
+                now = _now()
+                if not enabled:
+                    msg = "好，DSH 任务完成后我只冒泡，不播报语音啦～"
+                elif not self._proactive_enabled():
+                    msg = "好，DSH 任务完成语音播报已开启～不过主动交互总开关现在关着，暂时还不会出声；想听的话把主动交互一起打开就好。"
+                else:
+                    try:
+                        quiet_now = bool(proactive_state(self.base_dir, self.config).get("quietNow"))
+                    except Exception:
+                        quiet_now = False
+                    if quiet_now:
+                        qh = (proactive_state(self.base_dir, self.config).get("quietHours") or {})
+                        window = f"{qh.get('start', '23:00')}–{qh.get('end', '07:30')}"
+                        msg = f"好，DSH 任务完成语音播报已开启～现在夜间自动安静中，等 {window} 结束后的任务完成再播报给你。"
+                    else:
+                        msg = "好，DSH 任务完成后我会用语音告诉你啦～（独立于自动朗读，仍遵守主动交互和夜间安静）"
+                self.engine.set_bubble(msg, now, duration=5.5, force=True)
+            except Exception:
+                pass
+        return True
+
+    def _toggle_dsh_task_voice(self) -> None:
+        self._set_dsh_task_voice_enabled(not self._dsh_task_voice_enabled(), announce=True, source="local")
 
     def _choose_voice_preset(self, key: str) -> None:
         if self.voice is None:
@@ -1825,6 +1908,7 @@ class PetWindow(QWidget):
             eid = str(ev.get("id") or "")
             remark = str(ev.get("remark") or "咦，我眼睛看到画面里有新变化～").strip()
             is_watchman = bool(source in ("watchman", "dsh", "watchman_dsh") or etype.startswith(("job_", "batch_", "dsh_task_")))
+            is_dsh_task = bool(is_watchman and etype in ("dsh_task_finished", "dsh_task_failed"))
             is_login = bool(source == "login_guard" or etype in ("login_required", "verification_required"))
             is_hearing = bool(source == "hearing" or etype == "loud_sound")
             is_modes = bool(source == "modes" or etype in ("mode_changed", "timer_done", "focus_break", "sleep_reminder", "kitchen_alert", "away_alert"))
@@ -1971,14 +2055,28 @@ class PetWindow(QWidget):
                     record_fn(remark, source_key=source_key, ev=ev, emotion=emotion if emotion in ("happy", "sleepy", "angry", "surprised", "confused", "proud", "sad", "excited", "shy", "teary", "love", "dizzy", "wink") else "", reason="delivered")
                 except Exception:
                     log.debug("record proactive message failed", exc_info=True)
-            if self.voice is not None and self.voice.enabled:
+            # DSH 任务完成播报有独立开关：开启时即使「自动朗读」关着也强制朗读这一条；
+            # 关闭时即使「自动朗读」开着也不读这一条（仍冒泡并落历史）。其它事件沿用自动朗读。
+            speak_force: bool | None = None
+            if self.voice is not None:
+                if is_dsh_task:
+                    tv_fn = getattr(self, "_dsh_task_voice_enabled", None)
+                    task_voice_on = bool(tv_fn()) if callable(tv_fn) else True
+                    if task_voice_on:
+                        speak_force = not bool(self.voice.enabled)
+                elif self.voice.enabled:
+                    speak_force = False
+            if speak_force is not None:
                 try:
                     w = self._wake_service()
                     if w is not None:
                         w.set_voice_guard(True)
                         self._last_voice_speaking = True
                     self._wake_note_spoken(remark)
-                    self.voice.speak(remark)
+                    if speak_force:
+                        self.voice.speak(remark, force=True)
+                    else:
+                        self.voice.speak(remark)
                 except Exception as exc:
                     log.debug("eyes proactive voice failed", exc_info=True)
                     log_fn = getattr(self, "_log_activity", None)
@@ -2603,6 +2701,15 @@ class PetWindow(QWidget):
             t_toggle = menu.addAction("自动朗读：已开启（点击关闭）" if voice_on else "自动朗读：已关闭（点击开启）")
             t_toggle.triggered.connect(self._toggle_voice)
             self._tray_voice_toggle = t_toggle
+            t_dsh_voice = QAction(
+                "DSH 任务完成语音播报：已开启（独立于自动朗读）" if self._dsh_task_voice_enabled() else "DSH 任务完成语音播报：已关闭", menu
+            )
+            t_dsh_voice.setCheckable(True)
+            t_dsh_voice.setChecked(self._dsh_task_voice_enabled())
+            t_dsh_voice.triggered.connect(lambda checked=False: self._set_dsh_task_voice_enabled(bool(checked), announce=True, source="tray"))
+            menu.addAction(t_dsh_voice)
+            self._tray_dsh_voice_action = t_dsh_voice
+            self._sync_task_voice_menu_labels()
             t_tune = menu.addAction("调整声音（可爱调音台）…")
             t_tune.triggered.connect(self._open_voice_panel)
             menu.addMenu(self._build_voice_menu(menu))
@@ -2875,6 +2982,12 @@ class PetWindow(QWidget):
                 self._set_proactive_quiet_hours(False, announce=False, source="command")
             elif action == "proactive_quiet_toggle":
                 self._toggle_proactive_quiet_hours()
+            elif action == "dsh_voice_on":
+                self._set_dsh_task_voice_enabled(True, announce=False, source="command")
+            elif action == "dsh_voice_off":
+                self._set_dsh_task_voice_enabled(False, announce=False, source="command")
+            elif action == "dsh_voice_toggle":
+                self._toggle_dsh_task_voice()
             elif action == "proactive_state":
                 pass
             elif action == "voice_wake_simulate":

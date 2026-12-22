@@ -48,6 +48,7 @@ REMOTE_ALLOWLIST: dict[str, set[str]] = {
     "/api/pocket/events": {"GET"},
     "/api/pocket/messages": {"GET"},
     "/api/pocket/proactive": {"GET", "POST"},
+    "/api/pocket/task-voice": {"GET", "POST"},
     "/api/pocket/minutes": {"GET", "POST"},
 }
 

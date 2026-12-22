@@ -50,6 +50,7 @@ from pet_core.pocket_link import PocketLinkService, format_pocket_status
 from pet_core.minutes import MinutesService, format_minutes_text
 from pet_core.activity_log import ActivityLog, PROACTIVE_REASON_LABELS, category_label, source_label
 from pet_core.proactive import proactive_state, set_proactive_enabled, is_proactive_enabled, set_quiet_hours
+from pet_core.task_voice import get_task_voice_state, is_dsh_task_voice_enabled, set_dsh_task_voice_enabled
 
 log = logging.getLogger("whale_chat")
 _SERVICE: DialogueService | None = None
@@ -148,6 +149,23 @@ def set_proactive_quiet_hours_global(enabled: bool | None = None, *, start: str 
     except Exception:
         pass
     return _proactive_payload(st)
+
+
+def set_task_voice_global(enabled: bool | None, *, source: str = "hub") -> dict:
+    cur = is_dsh_task_voice_enabled(PET_BASE)
+    target = (not cur) if enabled is None else bool(enabled)
+    st = set_dsh_task_voice_enabled(PET_BASE, target, source=source)
+    log.info("DSH task completion voice -> %s (source=%s)", target, source)
+    try:
+        _log_activity(
+            "settings", "toggle",
+            ("开启" if target else "关闭") + "DSH 任务完成语音播报",
+            "DSH 任务完成后用语音说一句（独立于自动朗读；仍遵守主动交互和夜间自动安静）" if target else "DSH 任务完成后只冒泡提示，不播报语音",
+            status="ok", visibility="user", source=source,
+        )
+    except Exception:
+        pass
+    return {"ok": True, **{k: st.get(k) for k in ("dshVoiceEnabled", "updatedAt", "updatedBy", "source")}}
 
 
 def _short_text(value, limit: int = 100) -> str:
@@ -617,6 +635,7 @@ def _pocket_overview() -> dict:
         "ok": True,
         "serverTime": time.time(),
         "proactive": get_proactive_state(),
+        "taskVoice": get_task_voice_state(PET_BASE),
         "mode": {"current": modes.get("current"), "label": modes.get("label"), "quiet": modes.get("quiet"), "desc": modes.get("desc"), "since": modes.get("since"), "timers": modes.get("timers"), "focus": modes.get("focus"), "available": modes.get("available")},
         "host": {"bubble": host.get("bubble") or "", "hostTrack": host.get("hostTrack") or "idle", "emotion": host.get("emotion") or "", "sessionActive": bool(host.get("sessionActive"))},
         "screen": {"enabled": screen_st.get("enabled"), "pausedReason": screen_st.get("pausedReason"), "current": screen_st.get("current")},
@@ -696,6 +715,8 @@ def _feature_get(path: str, query: dict) -> tuple[int, dict] | None:
             return 200, {"ok": True, "messages": get_service().proactive_messages(limit), "serverTime": time.time()}
         if path in ("/api/proactive/state", "/api/pocket/proactive"):
             return 200, get_proactive_state()
+        if path in ("/api/task-voice/state", "/api/pocket/task-voice"):
+            return 200, get_task_voice_state(PET_BASE)
         if path == "/api/screen/state":
             return 200, get_screen_service().status()
         if path == "/api/modes/state":
@@ -779,6 +800,10 @@ def _feature_post(path: str, body: dict) -> tuple[int, dict] | None:
                 return (200 if st.get("ok", True) else 400), st
             enabled = bool(body.get("enabled")) if "enabled" in body else None
             return 200, set_proactive_global(enabled, source=source)
+        if path in ("/api/task-voice/toggle", "/api/pocket/task-voice"):
+            enabled = bool(body.get("enabled")) if "enabled" in body else None
+            source = "phone" if path.startswith("/api/pocket") else "hub"
+            return 200, set_task_voice_global(enabled, source=source)
         if path == "/api/proactive/say":
             text = str(body.get("text") or "").strip()
             if not text:

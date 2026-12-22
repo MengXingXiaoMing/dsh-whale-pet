@@ -30,6 +30,7 @@ const ALLOWED_PHONE_PATHS = new Set([
   '/api/pocket/events',
   '/api/pocket/messages',
   '/api/pocket/proactive',
+  '/api/pocket/task-voice',
 ]);
 const CODE_ALPHABET_RE = /^[A-Z2-9]{24}$/;
 

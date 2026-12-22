@@ -57,7 +57,28 @@
   /* --------------------------------------------------------------- overview */
   const ANIM_SET = new Set(['idle_breathe','happy','excited','love','proud','giggle','wave_hello','stretch','dance_spin','jump_high','yawn','sleep_breathe','sleepy','sing_song','celebrate','wink','surprised','sad','angry','thinking','working_type','working_tool','working_browser','writing','error_curl','nod_yes','bow_thanks']);
   let latestOverview = null;
-  let proactiveOn = false, quietHoursOn = true, quietNow = false, quietWindow = '23:00–07:30';
+  let proactiveOn = false, quietHoursOn = true, quietNow = false, quietWindow = '23:00–07:30', dshVoiceOn = true;
+  function renderDshVoiceUi(st) {
+    if (st && typeof st.dshVoiceEnabled === 'boolean') dshVoiceOn = !!st.dshVoiceEnabled;
+    const sw = $('#ovDshVoiceSwitch');
+    if (sw) { sw.classList.toggle('on', dshVoiceOn); sw.setAttribute('aria-checked', dshVoiceOn ? 'true' : 'false'); }
+    const chip = $('#ovDshVoiceState');
+    if (chip) {
+      const tid = !dshVoiceOn ? ['已关闭', '#f1ece2', '#6c6354']
+        : !proactiveOn ? ['已开启 · 暂不会出声', '#fff0de', '#9a5718']
+        : quietNow ? ['已开启 · 夜间安静中', '#fff0de', '#9a5718']
+        : ['已开启', '#e4f6ee', '#176e59'];
+      chip.textContent = tid[0]; chip.style.background = tid[1]; chip.style.color = tid[2];
+    }
+    const hint = $('#ovDshVoiceHint');
+    if (hint) hint.textContent = !dshVoiceOn
+      ? '已关闭 · DSH 任务完成后她只冒泡提示，不播报语音。'
+      : !proactiveOn
+        ? '已开启 · 但主动交互总开关现在是关闭的，暂时不会出声；打开上面的主动交互后生效。'
+        : quietNow
+          ? `已开启 · 现在是夜间自动安静时段（${quietWindow}），安静结束后的 DSH 任务完成会语音播报。`
+          : '已开启 · DSH 任务完成后她会用语音说一句（独立于自动朗读，仍遵守主动交互/夜间安静）。';
+  }
   function renderProactiveSwitch(st) {
     if (st && typeof st === 'object') {
       proactiveOn = !!st.enabled;
@@ -88,6 +109,7 @@
     if (qhint) qhint.textContent = quietHoursOn
       ? `已开启 · 每天 ${quietWindow} 自动不主动说话/冒泡；你直接找她仍会正常回应。`
       : '已关闭 · 夜间也会按主动交互总开关执行。';
+    renderDshVoiceUi();
   }
   $('#ovProactiveSwitch')?.addEventListener('click', async (ev) => {
     const btn = ev.currentTarget; if (!btn || btn.disabled) return;
@@ -116,6 +138,20 @@
     } catch (e) { toast(e.message || '切换没成功，请稍后再试～', true); }
     finally { btn.disabled = false; }
   });
+  $('#ovDshVoiceSwitch')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget; if (!btn || btn.disabled) return;
+    const next = !btn.classList.contains('on'); btn.disabled = true;
+    try {
+      const st = await api('/api/task-voice/toggle', { method: 'POST', body: { enabled: next } });
+      renderDshVoiceUi(st);
+      if (!st.dshVoiceEnabled) toast('DSH 任务完成语音播报已关闭：以后只冒泡不朗读～');
+      else if (!proactiveOn) toast('DSH 任务播报已开启；但主动交互总开关现在关着，暂时不会出声，把上面的主动交互打开就会生效～');
+      else if (quietNow) toast(`DSH 任务播报已开启；现在夜间自动安静中，${quietWindow} 后会恢复～`);
+      else toast('DSH 任务完成语音播报已开启：任务结束后她会用语音告诉你～');
+      loadOverview(true).catch(() => {});
+    } catch (e) { toast(e.message || '切换没成功，请稍后再试～', true); }
+    finally { btn.disabled = false; }
+  });
   function animFor(ov) {
     if (!ov) return 'idle_breathe';
     const h = ov.host || {}; const mode = (ov.mode || {}).current;
@@ -133,6 +169,7 @@
       const h = ov.host || {}, m = ov.mode || {}, wm = ov.watchman || {}, sc = ov.screen || {}, rm = ov.room || {}, en = ov.environment || {};
       $('#ovModeChip').textContent = `${m.label || m.current || '日常'}模式${m.quiet ? ' · 安静陪伴' : ''}`;
       if (ov.proactive && typeof ov.proactive.enabled === 'boolean') renderProactiveSwitch(ov.proactive);
+      if (ov.taskVoice && typeof ov.taskVoice.dshVoiceEnabled === 'boolean') renderDshVoiceUi(ov.taskVoice);
       $('#ovDateChip').textContent = new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' });
       $('#ovMoodChip').textContent = rm.moodLabel ? `小屋心情 · ${rm.moodLabel}` : '心情不错';
       $('#ovStageTime').textContent = `${pad2(new Date().getHours())}:${pad2(new Date().getMinutes())} · ${en.night ? '夜已深' : '鲸鲸在线'}`;

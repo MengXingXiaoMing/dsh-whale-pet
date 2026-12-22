@@ -22,6 +22,8 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from pet_core.task_voice import is_dsh_task_voice_enabled
+
 log = logging.getLogger("whale_pet.watchman")
 
 DEFAULT_WATCHMAN: dict[str, Any] = {
@@ -30,6 +32,7 @@ DEFAULT_WATCHMAN: dict[str, Any] = {
     "pollIntervalSec": 1.5,
     "notifyJobs": True,
     "notifyDshTurns": True,
+    "dshVoiceEnabled": True,
     "minDshTurnSec": 12.0,
     "maxRecentEvents": 40,
     "journalMaxEntries": 300,
@@ -211,10 +214,12 @@ class WatchmanService:
             "recentDsh": self._recent_dsh[-10:],
             "events": self._events[-self.max_recent_events:],
             "stats": dict(self._stats),
+            "dshVoiceEnabled": is_dsh_task_voice_enabled(self.base_dir, {"watchman": self.cfg}),
             "config": {
                 "pollIntervalSec": self.poll_interval,
                 "notifyJobs": self.notify_jobs,
                 "notifyDshTurns": self.notify_dsh_turns,
+                "dshVoiceEnabled": is_dsh_task_voice_enabled(self.base_dir, {"watchman": self.cfg}),
                 "minDshTurnSec": self.min_dsh_turn_sec,
             },
             "scope": "值班员只读取本地任务状态/耗时遥测，不读取对话内容、不保存凭据。",

@@ -252,7 +252,8 @@
     "minDshTurnSec": 12.0,
     "maxRecentEvents": 40,
     "journalMaxEntries": 300,
-    "note": "鲸鲸的任务值班员：盯着后台训练/导出等长任务、即梦批次和 DSH 长会话，结束后主动冒泡/语音汇报，忙时排队补报。"
+    "note": "鲸鲸的任务值班员：盯着后台训练/导出等长任务、即梦批次和 DSH 长会话，结束后主动冒泡/语音汇报，忙时排队补报。dshVoiceEnabled 是独立的『DSH 任务完成语音播报』开关（默认开）：开启时即使自动朗读关着也会朗读 DSH 任务完成播报；关闭时只冒泡不朗读；仍遵守主动交互总开关与夜间自动安静。状态保存在 runtime/task_voice_config.json。",
+    "dshVoiceEnabled": true
   },
   "loginGuard": {
     "enabled": true,

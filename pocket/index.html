@@ -9,10 +9,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="口袋鲸鲸">
   <title>口袋鲸鲸</title>
-  <link rel="manifest" href="./manifest.webmanifest?v=8">
+  <link rel="manifest" href="./manifest.webmanifest?v=9">
   <link rel="icon" href="./icons/favicon.png">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=8">
+  <link rel="stylesheet" href="./style.css?v=9">
 </head>
 <body>
 <div id="shell">
@@ -226,7 +226,7 @@
           <p class="small muted" id="setNoPairNote" hidden>还没有配对。输入一次电脑上「口袋鲸鲸」页的配对码后，这台手机就会一直记住并自动连接。</p>
         </div>
 
-        <div class="sheet-label">睡前安静</div>
+        <div class="sheet-label">睡前安静 · 提醒与声音</div>
         <div class="card proactive-card">
           <div class="proactive-row">
             <div><b>主动交互</b><span id="setProactiveHint">已开启 · 她会主动说话、冒泡提醒；睡前关掉可避免打搅。</span></div>
@@ -236,6 +236,11 @@
           <div class="proactive-row">
             <div><b>夜间自动安静 <span class="quiet-window" id="setQuietWindow">23:00–07:30</span></b><span id="setQuietHoursHint">已开启 · 每天 23:00–07:30 自动不主动说话/冒泡；你直接找她仍会回应。</span></div>
             <button class="switch on" id="setQuietHoursSwitch" role="switch" aria-checked="true" aria-label="开关夜间自动安静"></button>
+          </div>
+          <div class="proactive-divider"></div>
+          <div class="proactive-row">
+            <div><b>DSH 任务完成语音播报</b><span id="setDshVoiceHint">已开启 · DSH 任务完成后会用语音播报；独立于自动朗读，仍遵守主动交互/夜间安静。</span></div>
+            <button class="switch on" id="setDshVoiceSwitch" role="switch" aria-checked="true" aria-label="开关 DSH 任务完成语音播报"></button>
           </div>
         </div>
 
@@ -265,6 +270,6 @@
   </div>
   <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 </div>
-<script src="./app.js?v=8" defer></script>
+<script src="./app.js?v=9" defer></script>
 </body>
 </html>

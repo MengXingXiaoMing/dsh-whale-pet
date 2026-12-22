@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>鲸鲸的小书桌</title>
-  <link rel="stylesheet" href="./style.css?v=20261220d">
+  <link rel="stylesheet" href="./style.css?v=20261222a">
   <link rel="icon" href="/web_assets/posters/idle_breathe.png">
 </head>
 <body>
@@ -75,9 +75,13 @@
           <div><b>主动交互 <span id="ovProactiveState" style="display:inline-block;margin:0 0 0 6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:1px;background:#f1ece2;color:#6c6354">读取中…</span></b><span id="ovProactiveHint">正在读取她现在的安静状态…</span></div>
           <button class="switch" id="ovProactiveSwitch" role="switch" aria-checked="false" aria-label="开关主动交互"></button>
         </div>
-        <div class="switch-row" style="padding:10px 0;border-bottom:0">
+        <div class="switch-row" style="padding:10px 0;border-bottom:1px solid var(--line-soft)">
           <div><b>夜间自动安静 <span id="ovQuietHoursWindow" style="display:inline-block;margin:0 0 0 6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:1px;background:var(--sea-soft);color:var(--sea-deep)">23:00–07:30</span></b><span id="ovQuietHoursHint">开启后，到点自动不主动说话/冒泡；你直接找她仍会回应。</span></div>
           <button class="switch on" id="ovQuietHoursSwitch" role="switch" aria-checked="true" aria-label="开关夜间自动安静"></button>
+        </div>
+        <div class="switch-row" style="padding:10px 0;border-bottom:0">
+          <div><b>DSH 任务完成语音播报 <span id="ovDshVoiceState" style="display:inline-block;margin:0 0 0 6px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;vertical-align:1px;background:#e4f6ee;color:#176e59">读取中…</span></b><span id="ovDshVoiceHint">DSH 任务完成后，她会用语音说一句；独立于自动朗读，仍遵守主动交互与夜间安静。</span></div>
+          <button class="switch on" id="ovDshVoiceSwitch" role="switch" aria-checked="true" aria-label="开关 DSH 任务完成语音播报"></button>
         </div>
       </div>
       <div class="status-strip">
@@ -557,6 +561,6 @@
   </main>
 </div>
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
-  <script src="./app.js?v=20261220d" defer></script>
+  <script src="./app.js?v=20261222a" defer></script>
 </body>
 </html>
