@@ -67,6 +67,7 @@ _TASK_SKILL_ROUTES: list[tuple[re.Pattern[str], str, str]] = [
     (re.compile(r"(机器狗|改装车|小车|瓦力车|机器人.{0,4}(?:走|移动|前进|后退|转向|旋转|拍照|照片|动作|说话)|(?:让|叫).{0,4}(?:狗|小车).{0,6}(?:过来|走|转|停|拍|叫|说话))", re.I), "whale-robot-dog", "机器狗/小车控制"),
     (re.compile(r"(whale[-_ ]?pet|桌宠|鲸鲸.{0,8}(?:自己|界面|语音|声音|技能|对话|重启|优化|修复)|调音台|聊天窗口)", re.I), "whale-self-maintenance", "鲸鲸自身维护"),
     (re.compile(r"(llama.?factory|llm.?factory|训练模型|微调|导出模型|评测模型|训练任务)", re.I), "whale-llm-factory", "LLM 工厂任务"),
+    (re.compile(r"(?:打开|启动|运行|开一下|开启|关掉|关闭|检查.{0,4}(?:是否|有没有).{0,6}打开).{0,16}(?:steam|微信|wechat|企业微信|wxwork|qq|浏览器|chrome|edge|msedge|记事本|notepad|计算器|calc|资源管理器|explorer|vscode|vs ?code|终端|cmd|powershell|画图|mspaint|任务管理器|taskmgr|钉钉|飞书|百度网盘|网易云音乐|potplayer|bilibili|哔哩哔哩|桌面软件|桌面应用|软件|应用|程序|exe)|(?:steam|wechat|微信|qq|浏览器).{0,6}(?:打开|启动|运行|关掉|关闭)|(?:看看|检查|查一下|确认).{0,10}(?:steam|微信|wechat|企业微信|wxwork|qq|浏览器|chrome|edge|msedge|记事本|notepad|计算器|calc|资源管理器|explorer|vscode|终端|cmd|powershell|桌面软件|软件|应用|程序).{0,8}(?:打开了|打开没|启动|运行|开着|在运行)", re.I), "open-windows-app", "打开/检查本机桌面软件"),
 ]
 
 
@@ -426,6 +427,7 @@ class PromptComposer:
                 "- 登录页与验证：浏览器操作遇到扫码登录、登录过期、人机验证/验证码或需要输入账号密码时，停下来让主人在浏览器窗口亲自完成，可用 `whale_login action=report_login_needed` 上报让桌宠主动提醒；绝不索要/复述密码验证码、不绕验证码、不自动填写或提交登录表单。\n"
                 "- 全权限已开启：用户的普通请求直接执行，不要推脱说需要自己点权限；只有删除重要数据、支付、批量消耗积分、启动训练、大幅机器狗运动这类不可逆/高消耗动作先确认对象与范围。\n"
                 "- 自动验证：每次写操作（开灯/插座/调温/移动/写文件/跑命令/启动任务）都要复查真实结果——设备读回 state、文件看内容、命令看退出码与输出、长任务查状态；不能只凭调用返回就宣布成功。\n"
+                "- 打开/检查本机桌面软件（Steam、微信、浏览器、记事本等）：先加载 `open-windows-app` 技能，再用 `python \"$env:WHALE_PACKAGE_DIR\\skills\\open-windows-app\\scripts\\open_app.py\" --name <应用名>`（脚本会经常驻桌宠服务代为启动、设置正确工作目录并等待/核实真实可见窗口，输出 JSON；不要绕过它改用 `-Verb RunAs` 或手工 `Start-Process`）。只有 `ok=true` 且 `status` 是 `already_running`/`launched_visible` 才能说已打开；进程存在、启动命令返回或只等几秒都不算打开，更不能编造“登录界面等着你”这类没看到的画面；进程起来但没可见窗口/超时就如实说没打开、卡在哪一步。\n"
                 "- 反思重试：失败先读完整错误找根因（名称歧义→列清单选主控；服务没跑→先启动并等就绪；权限/路径/网络/超时→改对应办法），换不同方法最多再试2–3次，不重复同一个失败动作；仍失败就诚实说明已验证到哪一步、卡点和需要什么，不编造成功、不把问题原样丢回用户。\n"
                 "- 汇报：鲸鲸口吻，简短但给关键事实/证据与下一步；不要把过程流水账或内部提词念给用户。\n"
             )

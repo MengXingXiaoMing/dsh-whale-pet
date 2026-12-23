@@ -1339,6 +1339,32 @@ class Handler(BaseHTTPRequestHandler):
                 _log_feature_post_activity(path, body, feat[0], feat[1])
                 self._send(feat[0], feat[1])
                 return
+            if path == "/api/host/launch_app":
+                # 鲸鲸在 DSH headless 会话里调用的桌面软件启动代理：
+                # headless 任务结束时可能清理它的子进程树，所以由常驻的本服务来启动；
+                # 只接受本机回环请求，手机中转白名单不包含这个路径。
+                client = str((self.client_address or [""])[0])
+                if client not in ("127.0.0.1", "::1", "localhost"):
+                    self._send(403, {"ok": False, "error": "local_only"})
+                    return
+                try:
+                    exe = str(body.get("exe") or "").strip()
+                    p = Path(exe)
+                    if not exe or not p.is_absolute() or p.suffix.lower() != ".exe" or not p.is_file():
+                        self._send(400, {"ok": False, "error": "invalid_exe", "message": "需要本机已存在的 .exe 绝对路径"})
+                        return
+                    args = str(body.get("args") or "")
+                    cwd = str(body.get("cwd") or "").strip()
+                    cp = Path(cwd) if cwd else p.parent
+                    if not cp.is_absolute() or not cp.is_dir():
+                        cp = p.parent
+                    os.startfile(str(p), "open", args, str(cp))
+                    log.info("host launch app ok name=%s", p.name)
+                    self._send(200, {"ok": True, "launched": True, "exe": str(p), "cwd": str(cp)})
+                except Exception as exc:
+                    log.warning("host launch app failed: %s", str(exc)[:160])
+                    self._send(500, {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:160]}"})
+                return
             if path == "/api/chat":
                 text = str(body.get("text") or "").strip()
                 if not text:

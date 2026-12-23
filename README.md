@@ -5,7 +5,7 @@
 [![DeepSeek Harness plugin](https://img.shields.io/badge/DSH%20plugin-0.2.2--rc.3%20~%200.3.x-245b7a)](https://github.com/MengXingXiaoMing/dsh-whale-pet/releases)
 ![license](https://img.shields.io/badge/license-MIT-5b8c7b)
 
-**当前版本：1.1.2** · 已验证宿主：DSH **0.3.0-rc.4**（`engines.dsh: >=0.2.2-rc.3 <0.4.0-0`）· Node.js ≥ 20 · Python 3.10–3.13
+**当前版本：1.1.3** · 已验证宿主：DSH **0.3.0-rc.4**（`engines.dsh: >=0.2.2-rc.3 <0.4.0-0`）· Node.js ≥ 20 · Python 3.10–3.13
 
 ![鲸鲸 icon](assets/store/icon-512.png)
 
@@ -44,7 +44,7 @@ dsh plugin add dsh-whale-pet
 ```
 
 > 刚发布的版本如果市场/npm 暂时取不到最新版，可直接从 GitHub Release 安装：
-> `dsh plugin add https://github.com/MengXingXiaoMing/dsh-whale-pet/releases/download/v1.1.2/dsh-whale-pet-1.1.2.tgz`
+> `dsh plugin add https://github.com/MengXingXiaoMing/dsh-whale-pet/releases/download/v1.1.3/dsh-whale-pet-1.1.3.tgz`
 
 **方式二：从 GitHub Release 的预构建包安装**（不需要本地编译，也没有 npm 依赖）
 
@@ -85,6 +85,7 @@ node installer/cli.mjs config-info # 查看所有依赖来源链接
 - 🎬 **陪看 / 会议小记**：纯本地规则整理环境语音片段 + 手动要点为 Markdown。
 - 📖 **日记 / 周报 / 回忆**：每晚 22:30 自动写第一人称日记，周报可打印，可按关键词回忆。
 - 🧪 **模型工厂（可选本机 LlamaFactory 集成）**：查看训练环境、列出/校验示例配置、启动训练或微调、盯进度/停止、评测模型、导出权重、启动本地 API / WebUI / WebChat 或直接对话。训练、导出等高风险动作走 DSH 审批；长任务由值班员主动汇报。LlamaFactory 与模型权重不随本插件分发，配置方式见下文与 [docs/SHOWCASE.md](docs/SHOWCASE.md)。
+- 🖥️ **帮你打开本机桌面软件（Windows）**：对小书桌或手机里的鲸鲸说“打开我的 Steam / 微信 / 浏览器 / 记事本…”，她会用随插件分发的 `open-windows-app` 辅助脚本解析程序路径、设置正确的工作目录、经常驻桌宠服务代为启动，并等待核实**真的出现可见窗口**后才回复已打开；若进程闪退、只弹错误窗口或没看到界面会如实说没打开，不编造“已在登录界面等你”。
 - 🌱 **成长记录（不训练模型权重）**：偏好约定写入长期记忆、成功流程固化成技能卡、写日/周反思；这里的“成长”是记忆与习惯，模型训练/微调/评测/导出走上面的可选 LlamaFactory 集成，两者不是一回事。
 - 🎨 **创作工坊**：真实帧生成表情包 PNG/GIF、四格小漫画、鲸鲸电台 MP3。
 - 🏠 **鲸鲸的小屋**：签到、投喂、摸摸、10 件小家具，桌面和手机同一份数据。
