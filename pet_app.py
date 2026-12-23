@@ -802,6 +802,7 @@ class PetWindow(QWidget):
         studio_url = str(self.config.get("studio", {}).get("url", "http://127.0.0.1:8791/"))
         voice_on = self.voice is not None and self.voice.enabled
         actions = {
+            "hub": self._open_hub,
             "chat": lambda: self._open_chat_panel(False),
             "voice_input": self._start_voice_input,
             "memory": lambda: self._open_chat_panel(True),
@@ -816,6 +817,7 @@ class PetWindow(QWidget):
             "proactive": self._toggle_proactive,
             "quiet_hours": self._toggle_proactive_quiet_hours,
             "dsh_voice": self._toggle_dsh_task_voice,
+            "more_tools": lambda: self._show_more_tools_menu(studio_url),
             "studio": lambda: self._open_studio(studio_url),
             "assets": lambda: self._open_external_async("file", self.base_dir / "assets"),
             "state": self._show_status_dialog,
@@ -2629,6 +2631,32 @@ class PetWindow(QWidget):
     def _open_external_async(self, kind: str, target) -> None:
         threading.Thread(target=self._launch_external_quiet, args=(kind, str(target)), daemon=True).start()
 
+    def _hub_url(self, fragment: str = "") -> str:
+        base = str(((self.config or {}).get("hub") or {}).get("url") or "http://127.0.0.1:8793/hub/").strip()
+        base = base.rstrip("/") + "/"
+        if fragment:
+            return f"{base}#{str(fragment).lstrip('#')}"
+        return base
+
+    def _open_hub(self, fragment: str = "") -> None:
+        self._open_external_async("url", self._hub_url(fragment))
+
+    def _show_more_tools_menu(self, studio_url: str) -> None:
+        """右键菜单「更多工具…」的小浮层：动画工坊 / 素材目录 / 状态。"""
+        try:
+            m = QMenu(self)
+            m.setFont(QFont(self._pick_font_family(), 10))
+            a_studio = m.addAction("动画工坊 · 预览动画与衔接设置")
+            a_studio.triggered.connect(lambda: self._open_studio(studio_url))
+            a_assets = m.addAction("打开素材库目录")
+            a_assets.triggered.connect(lambda: self._open_external_async("file", self.base_dir / "assets"))
+            m.addSeparator()
+            a_state = m.addAction("查看她的状态")
+            a_state.triggered.connect(self._show_status_dialog)
+            m.exec(QCursor.pos())
+        except Exception:
+            log.exception("open more tools menu failed")
+
     def setup_tray(self, app: QApplication) -> None:
         """QQ 式后台入口：托盘常驻，DSH 桌面端关掉/收起后她仍能被打招呼和干活。"""
         try:
@@ -2658,6 +2686,8 @@ class PetWindow(QWidget):
             open_pet.triggered.connect(lambda: self._show_pet_window(False))
             open_chat = menu.addAction("打开和鲸鲸说话")
             open_chat.triggered.connect(lambda: self._open_chat_panel(False))
+            open_hub = menu.addAction("打开鲸鲸的小书桌（今天 / 模式 / 一起玩 / 日记 / 小屋）")
+            open_hub.triggered.connect(lambda: self._open_hub())
             toggle_pet = menu.addAction("显示 / 隐藏桌宠")
             toggle_pet.triggered.connect(
                 lambda: self._hide_all_windows() if self.isVisible() else self._show_pet_window(False)
@@ -2714,14 +2744,12 @@ class PetWindow(QWidget):
             t_tune.triggered.connect(self._open_voice_panel)
             menu.addMenu(self._build_voice_menu(menu))
             menu.addSeparator()
-            t_hub = menu.addAction("打开鲸鲸的小书桌（模式 / 一起玩 / 日记 / 小屋）")
-            t_hub.triggered.connect(lambda: self._open_external_async("url", "http://127.0.0.1:8793/hub/"))
             t_hub_play = menu.addAction("和鲸鲸一起动一动 / 你画我猜 / 英语角")
-            t_hub_play.triggered.connect(lambda: self._open_external_async("url", "http://127.0.0.1:8793/hub/#play"))
+            t_hub_play.triggered.connect(lambda: self._open_hub("play"))
             t_hub_room = menu.addAction("去鲸鲸的小屋（投喂 / 签到 / 添置家具）")
-            t_hub_room.triggered.connect(lambda: self._open_external_async("url", "http://127.0.0.1:8793/hub/#room"))
+            t_hub_room.triggered.connect(lambda: self._open_hub("room"))
             t_hub_pocket = menu.addAction("口袋鲸鲸 · 手机配对 / 自建 HTTPS 中转")
-            t_hub_pocket.triggered.connect(lambda: self._open_external_async("url", "http://127.0.0.1:8793/hub/#pocket"))
+            t_hub_pocket.triggered.connect(lambda: self._open_hub("pocket"))
             menu.addSeparator()
             open_assets = menu.addAction("打开素材库目录")
             open_assets.triggered.connect(lambda: self._open_external_async("file", self.base_dir / "assets"))

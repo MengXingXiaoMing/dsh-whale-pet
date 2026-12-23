@@ -240,6 +240,14 @@ class _MenuRow(QWidget):
             cut = QPainterPath(); cut.addEllipse(QRectF(cx - 1.5, cy - 11, 15, 15))
             p.setBrush(c); p.setPen(Qt.PenStyle.NoPen)
             p.drawPath(full.subtracted(cut))
+        elif k == "hub":
+            # 2x2 dashboard tiles for Jingjing's little desk / hub
+            for dx, dy, filled in ((-7.5, -7.5, False), (1.0, -7.5, False), (-7.5, 1.0, True), (1.0, 1.0, False)):
+                tile = QPainterPath(); tile.addRoundedRect(QRectF(cx + dx, cy + dy, 6.5, 6.5), 1.8, 1.8)
+                if filled:
+                    p.setBrush(c); p.setPen(Qt.PenStyle.NoPen); p.drawPath(tile); p.setBrush(Qt.BrushStyle.NoBrush); p.setPen(pen)
+                else:
+                    p.drawPath(tile)
     def sizeHint(self) -> QSize:  # noqa: N802
         return QSize(MENU_W - 16, ROW_H)
 
@@ -255,7 +263,7 @@ class _SectionLabel(QLabel):
     def __init__(self, text: str, parent=None):
         super().__init__(text, parent)
         self.setFont(_font(8.0, True))
-        self.setStyleSheet(f"color: {MUTED}; background: transparent; padding: 7px 10px 2px 11px; letter-spacing: 1px;")
+        self.setStyleSheet(f"color: {MUTED}; background: transparent; padding: 4px 10px 1px 11px; letter-spacing: 1px;")
 
 
 class _MenuHeader(QWidget):
@@ -444,10 +452,11 @@ def build_pet_menu(
     header = _MenuHeader(avatar_path, "鲸鲸", status_text, _act("poke"))
     sh.addWidget(header)
     rows_box = QVBoxLayout()
-    rows_box.setContentsMargins(8, 2, 8, 2)
-    rows_box.setSpacing(1)
+    rows_box.setContentsMargins(8, 1, 8, 1)
+    rows_box.setSpacing(0)
 
-    rows_box.addWidget(_SectionLabel("先说说话"))
+    rows_box.addWidget(_SectionLabel("常用入口"))
+    rows_box.addWidget(_MenuRow(title="打开鲸鲸的小书桌", subtitle="今天 / 模式 / 一起玩 / 日记 / 小屋 / 口袋鲸鲸", icon="hub", bg="#DFF1F0", fg="#1B6B6F", on_click=_act("hub")))
     rows_box.addWidget(_MenuRow(title="和鲸鲸说话…", subtitle="打字，或点输入框旁的麦克风直接说（Alt+M）", icon="chat", bg="#E3EEFC", fg="#295A99", on_click=_act("chat")))
     rows_box.addWidget(_MenuRow(title="翻翻她的小记忆本", subtitle="看看她记住了哪些关于你的事", icon="memory", bg="#EFEAFA", fg="#6548A8", on_click=_act("memory")))
     rows_box.addWidget(_MenuRow(title="投喂一碗大白饭", subtitle="让她自己找件低风险的小事做", icon="feed", bg="#FFF0DE", fg="#9A5718", on_click=_act("feed")))
@@ -465,9 +474,7 @@ def build_pet_menu(
     rows_box.addWidget(_MenuRow(title="窗口置顶", subtitle="已开启 · 桌宠和聊天框保持最前" if always_on_top else "已关闭 · 点一下钉在最前面", icon="pin", bg="#E4EEFC", fg="#2F5A94", toggle=always_on_top, on_click=_act("always_on_top")))
     rows_box.addWidget(_MenuRow(title="语音唤醒 · 喊「欧鲸鲸」", subtitle="已开启 · 叫我就会答应，还能接着聊" if wake_word else "已关闭 · 点一下让我竖起耳朵", icon="voice", bg="#E4F6EE", fg="#176E59", toggle=wake_word, on_click=_act("wake_word")))
     rows_box.addWidget(_MenuRow(title="鲸鲸的感官 · 眼睛与耳朵", subtitle="已开启 · 常看常听，记住并关心变化" if eyes_enabled else "已关闭 · 点一下睁开眼睛和耳朵", icon="dogeye", bg="#E8EEFC", fg="#315AA6", toggle=eyes_enabled, on_click=_act("eyes")))
-    rows_box.addWidget(_MenuRow(title="动画工坊", subtitle="预览动画与衔接设置", icon="film", bg="#E9E9FC", fg="#4E4FA3", on_click=_act("studio")))
-    rows_box.addWidget(_MenuRow(title="素材库目录", subtitle="打开本地资源文件夹", icon="folder", bg="#FFF0DE", fg="#99601E", on_click=_act("assets")))
-    rows_box.addWidget(_MenuRow(title="查看她的状态", subtitle="会话、语音、记忆与运行情况", icon="status", bg="#E5F1F3", fg="#286574", on_click=_act("state")))
+    rows_box.addWidget(_MenuRow(title="更多工具…", subtitle="动画工坊 / 素材库目录 / 查看状态", icon="folder", bg="#EEF2F7", fg="#425B78", on_click=_act("more_tools")))
 
     sh.addLayout(rows_box)
     # divider + quit

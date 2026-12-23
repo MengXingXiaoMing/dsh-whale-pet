@@ -5,7 +5,7 @@
 [![DeepSeek Harness plugin](https://img.shields.io/badge/DSH%20plugin-0.2.2--rc.3%20~%200.3.x-245b7a)](https://github.com/MengXingXiaoMing/dsh-whale-pet/releases)
 ![license](https://img.shields.io/badge/license-MIT-5b8c7b)
 
-**当前版本：1.1.1** · 已验证宿主：DSH **0.3.0-rc.4**（`engines.dsh: >=0.2.2-rc.3 <0.4.0-0`）· Node.js ≥ 20 · Python 3.10–3.13
+**当前版本：1.1.2** · 已验证宿主：DSH **0.3.0-rc.4**（`engines.dsh: >=0.2.2-rc.3 <0.4.0-0`）· Node.js ≥ 20 · Python 3.10–3.13
 
 ![鲸鲸 icon](assets/store/icon-512.png)
 
@@ -44,7 +44,7 @@ dsh plugin add dsh-whale-pet
 ```
 
 > 刚发布的版本如果市场/npm 暂时取不到最新版，可直接从 GitHub Release 安装：
-> `dsh plugin add https://github.com/MengXingXiaoMing/dsh-whale-pet/releases/download/v1.1.1/dsh-whale-pet-1.1.1.tgz`
+> `dsh plugin add https://github.com/MengXingXiaoMing/dsh-whale-pet/releases/download/v1.1.2/dsh-whale-pet-1.1.2.tgz`
 
 **方式二：从 GitHub Release 的预构建包安装**（不需要本地编译，也没有 npm 依赖）
 
@@ -78,7 +78,7 @@ node installer/cli.mjs config-info # 查看所有依赖来源链接
 ## 功能
 
 - 🐋 **桌面鲸鲸**：69 轨 / 7903 帧真实动画，跟随 DSH 思考、工具调用、写作、等待、成功、出错切换；空闲时自己玩耍、打瞌睡。
-- 📓 **小书桌 Hub**：`/hub/` 今天/她的动静/同桌鲸鲸/模式/一起玩/日记周报/小屋/创作工坊/口袋鲸鲸，一页一个小世界；还有 OBS 透明挂件 `/hub/overlay.html`。
+- 📓 **小书桌 Hub**：`/hub/` 今天/她的动静/同桌鲸鲸/模式/一起玩/日记周报/小屋/创作工坊/口袋鲸鲸，一页一个小世界；还有 OBS 透明挂件 `/hub/overlay.html`。**桌宠右键菜单最上方**与**系统托盘右键菜单**都可直接「打开鲸鲸的小书桌」，不用再让鲸鲸代开。
 - 🗂️ **她的动静账本**：小书桌「她的动静」页实时显示她此刻在忙什么、屏幕与值班员近况，并按时间记下她主动说的每句话、冒过的泡、朗读文本、聊天回复、提醒事件与生活操作；没播报的提醒会写明原因（冷却/安静模式/忙碌/隐藏等）。真正主动说的话同时写入对话历史（桌面聊天窗口可见并自动刷新）和独立回忆；手机「口袋鲸鲸 → 聊聊」也会同步。记录保存在本机 `runtime/activity/`（SQLite + 每日文本日志），自动过滤密钥字段与图片数据，不存原始截图/音频，保留最近 45 天；记录过多时先清理最旧的小气泡/朗读留痕，不挤掉主动消息与聊天。
 - 🎮 **一起玩**：一起动一动（完成奖励小鱼干）、你画我猜、英语角。
 - 🌙 **鲸鲸模式**：日常 / 专注 / 厨房 / 电影 / 睡前 / 看家，计时器与贴心提醒（只提醒，不自动操作家电）。
