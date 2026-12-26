@@ -16,6 +16,44 @@ const ROUTE_BASE = '/api/whale-desk';
 const HUB_HASHES = new Set(['', 'overview', 'activity', 'screen', 'modes', 'play', 'diary', 'growth', 'room', 'studio', 'creator', 'pocket']);
 const AVATAR_FILE = path.join(PACKAGE_DIR, 'assets', 'web', 'posters', 'giggle.png');
 const WEB_ASSETS_DIR = path.join(PACKAGE_DIR, 'assets', 'web');
+// 侧栏小书桌「其它房间」只允许代理这些本机桌宠接口（按 HTTP 方法区分）；配对码/密钥/任意本地接口一律不暴露。
+const RPC_ROUTES = {
+  '/activity': ['GET'],
+  '/screen/state': ['GET'],
+  '/screen/look': ['POST'],
+  '/screen/toggle': ['POST'],
+  '/screen/proactive': ['POST'],
+  '/screen/ask': ['POST'],
+  '/modes/state': ['GET'],
+  '/modes/set': ['POST'],
+  '/modes/timer': ['POST'],
+  '/modes/timer/cancel': ['POST'],
+  '/modes/snooze_focus': ['POST'],
+  '/minutes/state': ['GET'],
+  '/minutes/get': ['GET'],
+  '/minutes/start': ['POST'],
+  '/minutes/note': ['POST'],
+  '/minutes/stop': ['POST'],
+  '/play/plans': ['GET'],
+  '/play/state': ['GET'],
+  '/play/exercise/start': ['POST'],
+  '/play/exercise/complete': ['POST'],
+  '/play/quiz/start': ['POST'],
+  '/play/quiz/answer': ['POST'],
+  '/diary/list': ['GET'],
+  '/diary/latest': ['GET'],
+  '/diary/write': ['POST'],
+  '/diary/recall': ['POST'],
+  '/diary/weekly': ['POST'],
+  '/growth/state': ['GET'],
+  '/growth/reflect': ['POST'],
+  '/growth/preference': ['POST'],
+  '/growth/preference/delete': ['POST'],
+  '/growth/skill': ['POST'],
+  '/room/state': ['GET'],
+  '/room/action': ['POST'],
+};
+const SLOW_RPC = new Set(['/screen/look', '/screen/ask', '/diary/write', '/diary/weekly', '/growth/reflect', '/minutes/stop', '/play/quiz/start']);
 
 function isLoopback(request) {
   const address = String(request?.socket?.remoteAddress || '');
@@ -306,6 +344,34 @@ export function buildWhaleDeskRoutes() {
           response.end(image);
         } catch {
           writeJson(response, 404, { ok: false, error: 'pet_anim_missing' });
+        }
+      },
+    },
+    {
+      kind: 'exact',
+      path: `${ROUTE_BASE}/rpc`,
+      handler: async (request, response) => {
+        if (!guard(request, response, 'POST')) return;
+        try {
+          const body = await readJsonBody(request);
+          const raw = typeof body?.path === 'string' ? body.path : '';
+          if (!raw || raw.length > 400 || !raw.startsWith('/')) { writeJson(response, 400, { ok: false, error: 'invalid_path' }); return; }
+          let url;
+          try { url = new URL('http://local' + raw); } catch { writeJson(response, 400, { ok: false, error: 'invalid_path' }); return; }
+          const methods = RPC_ROUTES[url.pathname];
+          if (!methods) { writeJson(response, 403, { ok: false, error: 'rpc_not_allowed' }); return; }
+          const method = body.method === 'GET' ? 'GET' : 'POST';
+          if (!methods.includes(method)) { writeJson(response, 405, { ok: false, error: 'method_not_allowed' }); return; }
+          if (method === 'GET' && url.search.length > 800) { writeJson(response, 400, { ok: false, error: 'query_too_long' }); return; }
+          const target = '/api' + url.pathname + (method === 'GET' ? url.search : '');
+          const payload = body.body && typeof body.body === 'object' && !Array.isArray(body.body) ? body.body : {};
+          const init = method === 'GET'
+            ? { method: 'GET', headers: { accept: 'application/json' } }
+            : { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(payload) };
+          const result = await callPet(target, init, SLOW_RPC.has(url.pathname) ? 120000 : 20000);
+          writeJson(response, result.status, result.data);
+        } catch (error) {
+          writeJson(response, 502, { ok: false, error: 'rpc_failed', message: '小书桌暂时没连上本机服务，请稍后再试。' });
         }
       },
     },
