@@ -26,6 +26,7 @@ import os
 import sys
 import threading
 import time
+import uuid
 from urllib.parse import unquote
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -1183,7 +1184,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("Access-Control-Allow-Origin", "http://127.0.0.1:8791")
+        self.send_header("Access-Control-Allow-Origin", self._cors_origin())
+        self.send_header("Vary", "Origin")
         self.end_headers()
         try:
             self.wfile.write(body)
@@ -1255,9 +1257,21 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             return {}
 
+    def _cors_origin(self) -> str:
+        """允许本机回环页面（Hub 8791、DSH Web 等）读取本机 API；不信任外站 Origin。"""
+        origin = str(self.headers.get("Origin") or "").strip()
+        try:
+            u = urlparse(origin)
+            if u.scheme in ("http", "https") and (u.hostname or "").lower() in ("127.0.0.1", "localhost", "::1"):
+                return origin
+        except Exception:
+            pass
+        return "http://127.0.0.1:8791"
+
     def do_OPTIONS(self) -> None:  # noqa: N802
         self.send_response(204)
-        self.send_header("Access-Control-Allow-Origin", "http://127.0.0.1:8791")
+        self.send_header("Access-Control-Allow-Origin", self._cors_origin())
+        self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
@@ -1363,6 +1377,46 @@ class Handler(BaseHTTPRequestHandler):
                     self._send(200, {"ok": True, "launched": True, "exe": str(p), "cwd": str(cp)})
                 except Exception as exc:
                     log.warning("host launch app failed: %s", str(exc)[:160])
+                    self._send(500, {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:160]}"})
+                return
+            if path == "/api/host/pet_window":
+                # DSH 左侧「鲸鲸小书桌」面板控制桌宠窗口；只接受本机回环请求。
+                client = str((self.client_address or [""])[0])
+                if client not in ("127.0.0.1", "::1", "localhost"):
+                    self._send(403, {"ok": False, "error": "local_only"})
+                    return
+                action = str(body.get("action") or "").strip().lower()
+                action_map = {"show": "show", "hide": "hide", "open_chat": "open_chat_panel", "status": "status"}
+                if action not in action_map:
+                    self._send(400, {"ok": False, "error": "invalid_action", "message": "action 支持 show / hide / open_chat / status"})
+                    return
+                try:
+                    rt = BASE_DIR / "runtime"
+                    cmd_id = uuid.uuid4().hex[:12]
+                    payload = {"id": cmd_id, "action": action_map[action], "ts": time.time()}
+                    tmp = rt / f"pet_command.json.tmp.{os.getpid()}.{cmd_id}"
+                    tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+                    os.replace(tmp, rt / "pet_command.json")
+                    state_path = rt / "pet_window_state.json"
+                    state: dict = {}
+                    deadline = time.time() + 6.0
+                    while time.time() < deadline:
+                        time.sleep(0.12)
+                        try:
+                            state = json.loads(state_path.read_text(encoding="utf-8-sig"))
+                        except Exception:
+                            state = {}
+                        if str(state.get("lastCommandId") or "") == cmd_id:
+                            break
+                    if str(state.get("lastCommandId") or "") != cmd_id:
+                        self._send(504, {"ok": False, "error": "pet_not_responding", "message": "桌宠没有在 6 秒内响应；可能没在运行。"})
+                        return
+                    if state.get("lastCommandError"):
+                        self._send(502, {"ok": False, "error": str(state.get("lastCommandError")), "state": state})
+                        return
+                    self._send(200, {"ok": True, "action": action, "state": state})
+                except Exception as exc:
+                    log.warning("pet window command failed: %s", str(exc)[:160])
                     self._send(500, {"ok": False, "error": f"{type(exc).__name__}: {str(exc)[:160]}"})
                 return
             if path == "/api/chat":

@@ -18,6 +18,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getLayout, ensurePortableLayout, pythonInfo, runtimeStatus, maybeAutoSetup } from './installer/whale_runtime.mjs';
+import { mountWhaleDeskRoutes } from './desk_api.js';
 
 const PACKAGE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const RUNTIME_DIR = path.join(PACKAGE_DIR, 'runtime');
@@ -1467,4 +1468,6 @@ export function apply(ctx, _config = {}) {
       /* ignore */
     }
   }
+  // 6) DSH 左侧「鲸鲸小书桌」面板的同源 API（仅在带 webserver 的 GUI/Web profile 挂载）
+  mountWhaleDeskRoutes(ctx);
 }

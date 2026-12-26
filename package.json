@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-pet",
-  "version": "1.1.3",
+  "version": "1.2.0",
   "description": "鲸鲸：DeepSeek Harness 里的 3D 蓝发鲸鱼女仆桌宠，会看会话状态换动画，带小书桌 Hub、玩伴、模式、日记周报、成长记录、创作工坊、小屋、语音唤醒和可选的手机 PWA；还能通过可选的本机 LlamaFactory 集成做模型训练/微调/评测/导出与本地 API/WebUI，值班员盯长任务并汇报。首次运行先自检再隔离安装依赖，更新不丢数据。",
   "license": "MIT",
   "author": "MengXingXiaoMing",
@@ -30,12 +30,15 @@
   "icon": "./icon.svg",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./package.json": "./package.json"
   },
   "files": [
     "index.js",
+    "client.js",
+    "desk_api.js",
     "pet_app.py",
     "config.default.json",
     "cordis.patch.yml",
@@ -75,6 +78,15 @@
     },
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
     }
   },
   "engines": {
