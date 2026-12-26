@@ -15,6 +15,7 @@ const PET_API = String(process.env.WHALE_PET_API || 'http://127.0.0.1:8793').rep
 const ROUTE_BASE = '/api/whale-desk';
 const HUB_HASHES = new Set(['', 'overview', 'activity', 'screen', 'modes', 'play', 'diary', 'growth', 'room', 'studio', 'creator', 'pocket']);
 const AVATAR_FILE = path.join(PACKAGE_DIR, 'assets', 'web', 'posters', 'giggle.png');
+const WEB_ASSETS_DIR = path.join(PACKAGE_DIR, 'assets', 'web');
 
 function isLoopback(request) {
   const address = String(request?.socket?.remoteAddress || '');
@@ -169,6 +170,63 @@ export function buildWhaleDeskRoutes() {
     },
     {
       kind: 'exact',
+      path: `${ROUTE_BASE}/proactive/toggle`,
+      handler: async (request, response) => {
+        if (!guard(request, response, 'POST')) return;
+        try {
+          const body = await readJsonBody(request);
+          if (typeof body?.enabled !== 'boolean') { writeJson(response, 400, { ok: false, error: 'invalid_enabled' }); return; }
+          const result = await callPet('/api/proactive/toggle', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ enabled: body.enabled }),
+          }, 12000);
+          writeJson(response, result.status, result.data);
+        } catch (error) {
+          writeJson(response, 502, { ok: false, error: 'pet_offline', message: '没连上鲸鲸的本地服务，设置没有改成。' });
+        }
+      },
+    },
+    {
+      kind: 'exact',
+      path: `${ROUTE_BASE}/proactive/quiet_hours`,
+      handler: async (request, response) => {
+        if (!guard(request, response, 'POST')) return;
+        try {
+          const body = await readJsonBody(request);
+          if (typeof body?.enabled !== 'boolean') { writeJson(response, 400, { ok: false, error: 'invalid_enabled' }); return; }
+          const result = await callPet('/api/proactive/quiet_hours', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ enabled: body.enabled }),
+          }, 12000);
+          writeJson(response, result.status, result.data);
+        } catch (error) {
+          writeJson(response, 502, { ok: false, error: 'pet_offline', message: '没连上鲸鲸的本地服务，设置没有改成。' });
+        }
+      },
+    },
+    {
+      kind: 'exact',
+      path: `${ROUTE_BASE}/task-voice/toggle`,
+      handler: async (request, response) => {
+        if (!guard(request, response, 'POST')) return;
+        try {
+          const body = await readJsonBody(request);
+          if (typeof body?.enabled !== 'boolean') { writeJson(response, 400, { ok: false, error: 'invalid_enabled' }); return; }
+          const result = await callPet('/api/task-voice/toggle', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json', accept: 'application/json' },
+            body: JSON.stringify({ enabled: body.enabled }),
+          }, 12000);
+          writeJson(response, result.status, result.data);
+        } catch (error) {
+          writeJson(response, 502, { ok: false, error: 'pet_offline', message: '没连上鲸鲸的本地服务，设置没有改成。' });
+        }
+      },
+    },
+    {
+      kind: 'exact',
       path: `${ROUTE_BASE}/pet-window`,
       handler: async (request, response) => {
         if (!guard(request, response, 'POST')) return;
@@ -223,6 +281,31 @@ export function buildWhaleDeskRoutes() {
           response.end(image);
         } catch {
           writeJson(response, 404, { ok: false, error: 'avatar_missing' });
+        }
+      },
+    },
+    {
+      kind: 'exact',
+      path: `${ROUTE_BASE}/pet`,
+      handler: async (request, response) => {
+        if (!guard(request, response, 'GET')) return;
+        try {
+          const url = new URL(request.url ?? '/', 'http://localhost');
+          const anim = String(url.searchParams.get('anim') || 'idle_breathe');
+          if (!/^[a-z0-9_]{1,40}$/.test(anim)) { writeJson(response, 400, { ok: false, error: 'invalid_anim' }); return; }
+          const file = path.join(WEB_ASSETS_DIR, `${anim}.webp`);
+          const root = path.resolve(WEB_ASSETS_DIR) + path.sep;
+          if (!path.resolve(file).startsWith(root)) { writeJson(response, 400, { ok: false, error: 'invalid_anim' }); return; }
+          const image = await fs.promises.readFile(file);
+          response.writeHead(200, {
+            'content-type': 'image/webp',
+            'content-length': String(image.length),
+            'cache-control': 'public, max-age=300',
+            'x-content-type-options': 'nosniff',
+          });
+          response.end(image);
+        } catch {
+          writeJson(response, 404, { ok: false, error: 'pet_anim_missing' });
         }
       },
     },
